@@ -56,6 +56,8 @@ p{margin:0 0 .7em}
 .mb .app{font-weight:700}
 .mb .st{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;color:var(--ink)}
 .mb .clk{white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 4px}
+.mb .dev{color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap;padding:2px 6px;border-radius:5px}
+.mb .dev:hover,.mb .dev:focus-visible{background:rgba(0,0,0,.08);outline:none}
 @media (max-width:520px){.mb .app{display:none}}
 /* ウィンドウ */
 .win{background:var(--win);border-radius:12px;overflow:hidden;margin:0 0 16px;
@@ -197,6 +199,7 @@ input[type=text]{display:block;width:100%;margin-top:4px;padding:10px 12px;font:
   <button id="btn-menu" type="button">メニュー</button>
   <span class="st" id="task-tx">ようこそ</span>
   <span class="clk" id="task-clk">2026年</span>
+  <a class="dev" href="https://x.com/ryu_develop" target="_blank" rel="noopener" title="開発者のXアカウントを開く">@ryu_develop</a>
 </header>
 <div class="wrap">
 
