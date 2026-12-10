@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engineer Legend Road</title>
+<meta name="description" content="生まれた日から定年まで、ひとりのITエンジニアの人生をたどるブラウザゲーム。進路や転職、起業を選び、キャリアのランクを目指そう。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Engineer Legend Road">
+<meta property="og:description" content="生まれた日から定年まで、ひとりのITエンジニアの人生をたどるブラウザゲーム。進路や転職、起業を選び、キャリアのランクを目指そう。">
+<meta property="og:url" content="https://ryu-nakay.github.io/engineer-legend-road/">
+<meta property="og:image" content="https://ryu-nakay.github.io/engineer-legend-road/promo/announce.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="生まれた日から定年の日まで、ひとりのITエンジニアの人生をたどるブラウザゲーム。進路、重点スキル、就職先、転職や起業を選びながら、毎年の評価や昇進、年収、実績を積み重ね、最後にキャリアのランクが決まる。Macのデスクトップのようなウィンドウ画面と、ドット絵のキャラクターで遊ぶ人生シミュレーション。">
+<meta name="description" content="ENGINEER LEGEND ROAD。生まれた日から定年の日まで、選択ひとつで変わるひとりのエンジニアの人生。">
+<meta name="theme-color" content="#6f8df5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 遊び心のある人生ゲーム。笑えて、ちょっと刺さる。
+IDEA: 自分のMacのデスクトップ。人生がウィンドウとして開いていく。
+PICTURE: ドット絵のエンジニア本人。年齢・会社・スキルで見た目が変わる。
+COLOUR and TYPE: やわらかいグラデーションの壁紙、白いウィンドウ、青いボタン。ヒラギノ／Noto Sans JP。
+LAYOUT: 上にメニューバー、中央1カラムにウィンドウを重ねる。スマホ幅基準。
+*/
+:root{color-scheme:light dark;
+  --wall:light-dark(linear-gradient(160deg,#8fb4ff 0%,#a996f2 42%,#f2a7c6 100%),linear-gradient(160deg,#1a2350 0%,#33245a 50%,#5a2546 100%));
+  --win:light-dark(#ffffff,#222225);--bar:light-dark(#f3f3f3,#2e2e31);--line:light-dark(#dedee3,#3c3c40);
+  --panel:light-dark(#f5f5f7,#2b2b2e);--panel2:light-dark(#ebebef,#343438);
+  --ink:light-dark(#1d1d1f,#f2f2f4);--dim:light-dark(#6e6e73,#a1a1a6);
+  --acc:light-dark(#007aff,#0a84ff);--acc2:light-dark(#0060df,#0071e3);
+  --ok:light-dark(#1f9d4c,#30d158);--ng:light-dark(#e0352b,#ff453a);--orange:light-dark(#f08a00,#ff9f0a);
+  --gold:light-dark(#d99a00,#ffd60a);--pur:light-dark(#9b45d0,#bf5af2);--blue:light-dark(#007aff,#64a8ff);
+  --btn:light-dark(#ffffff,#3a3a3d);--glass:light-dark(rgba(255,255,255,.62),rgba(30,30,34,.62))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall) fixed;background-color:#8fa0f0;min-height:100dvh;color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  overflow-x:clip;padding-top:calc(30px + env(safe-area-inset-top,0px));-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.dot{font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:500px;margin:0 auto;padding:18px 14px 32px}
+.screen{display:none}.screen.on{display:block}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 .7em}
+/* メニューバー */
+.mb{position:fixed;top:0;left:0;right:0;z-index:40;height:calc(30px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;
+  display:flex;align-items:center;gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  font-size:13px;border-bottom:.5px solid rgba(0,0,0,.12)}
+.mb button{border:0;background:none;color:var(--ink);font:inherit;padding:2px 8px;border-radius:5px;cursor:pointer;height:24px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mb button:hover,.mb button:focus-visible{background:rgba(0,0,0,.08);outline:none}
+.mb .logo i{width:15px;height:15px;border-radius:4px;background:linear-gradient(135deg,#0a84ff,#bf5af2 60%,#ff6b8b)}
+.mb .app{font-weight:700}
+.mb .st{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;color:var(--ink)}
+.mb .clk{white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 4px}
+@media (max-width:520px){.mb .app{display:none}}
+/* ウィンドウ */
+.win{background:var(--win);border-radius:12px;overflow:hidden;margin:0 0 16px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 14px 34px rgba(20,20,60,.28)}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;height:36px;padding:0 12px;background:var(--bar);border-bottom:.5px solid var(--line)}
+.bar span{text-align:center;font-size:13px;font-weight:600;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{display:flex;gap:7px;font-style:normal}
+.tl b{width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
+.tl b:nth-child(2){background:#febc2e}.tl b:nth-child(3){background:#28c840}
+.body{padding:16px}
+/* ボタン */
+.btn{display:block;width:100%;min-height:44px;margin:10px 0 0;padding:10px 14px;background:var(--btn);color:var(--ink);border:0;border-radius:10px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.12);font:600 15px/1.35 inherit;cursor:pointer;text-align:center;text-decoration:none}
+.btn:active{filter:brightness(.93)}
+.btn.cta{background:linear-gradient(180deg,#2b8dff,var(--acc2));color:#fff;box-shadow:0 0 0 .5px rgba(0,60,180,.4),0 1px 3px rgba(0,60,180,.3)}
+.btn small{display:block;font-size:12.5px;font-weight:400;opacity:.8;margin-top:1px}
+.btn.small{min-height:44px;font-size:14px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,input:focus-visible,.mb button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row2 .btn{margin-top:8px}
+.sub{color:var(--dim);font-size:14px}
+.lead{font-size:16px;font-weight:700}
+.title{font-size:clamp(30px,9vw,42px);font-weight:900;line-height:1.1;text-wrap:balance;margin:4px 0 8px;letter-spacing:-.02em}
+.kick{font-size:13px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.rules{margin:10px 0 4px;padding-left:1.3em;font-size:15px}
+.rules li{margin:0 0 4px}
+.scene{background:var(--panel);border-radius:10px;margin:0 0 14px;aspect-ratio:16/9;overflow:hidden;box-shadow:inset 0 0 0 .5px var(--line)}
+.scene svg{width:100%;height:100%;display:block}
+.credit{font-size:12.5px;color:var(--dim);margin:6px 0 0}.credit a{color:var(--acc)}
+label.fld{display:block;margin:12px 0 0;font-size:13px;color:var(--dim);font-weight:600}
+input[type=text]{display:block;width:100%;margin-top:4px;padding:10px 12px;font:16px inherit;background:var(--panel);color:var(--ink);border:0;border-radius:8px;box-shadow:inset 0 0 0 .5px var(--line)}
+.opt{position:relative;display:block;width:100%;text-align:left;margin:8px 0 0;padding:11px 34px 11px 14px;background:var(--panel);color:var(--ink);cursor:pointer;border:0;border-radius:10px;font:inherit;box-shadow:inset 0 0 0 .5px var(--line)}
+.opt::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-52%);color:var(--dim);font-size:22px;line-height:1}
+.opt:hover{background:var(--panel2)}.opt:active{filter:brightness(.95)}
+.opt b{display:block;font-size:16px;font-weight:700;line-height:1.4}
+.opt small{display:block;color:var(--dim);font-size:13px;line-height:1.5;margin-top:1px}
+.opt[disabled]{opacity:.4;pointer-events:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;line-height:1.7;padding:0 7px;border-radius:6px;margin-right:6px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.S{background:var(--gold);color:#2a1c00}.tag.A{background:var(--pur)}.tag.B{background:var(--blue)}.tag.C{background:#34a36b}.tag.D{background:#8e8e93}.tag.SU{background:var(--orange)}.tag.F{background:#5e6f8f}.tag.X{background:#0f8f7f}
+/* プロフィール */
+.card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
+.ava{background:light-dark(#eaf0f8,#2c3340);border-radius:14px;aspect-ratio:1;overflow:hidden}
+.ava svg{display:block;width:100%;height:100%}
+.nm{font-size:20px;font-weight:800;line-height:1.3;word-break:break-all}
+.meta{font-size:13px;color:var(--dim);line-height:1.5}
+.ovr{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.ovr b{font-size:34px;line-height:1.05}
+.ovr small{font-size:12.5px;color:var(--dim)}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--ng);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.trait{font-size:12px;padding:1px 9px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 .5px var(--line)}
+.trait.R{color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.trait.SR{color:var(--pur);box-shadow:inset 0 0 0 1px var(--pur)}
+.skill{font:inherit;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;border:0;cursor:pointer;color:#fff;background:var(--blue)}
+.skill.SR{background:var(--pur)}.skill.SSR{background:linear-gradient(90deg,#ffb800,#ff6a00);color:#fff}
+.chips.sks{margin-top:6px}
+.dex{list-style:none;margin:8px 0 0;padding:0;max-height:52vh;overflow-y:auto;font-size:13px}.dex li{padding:7px 0;border-bottom:.5px solid var(--line)}
+.trait.SSR{background:linear-gradient(90deg,#ffd84a,#ff9f0a);color:#2a1800;font-weight:700;box-shadow:none}
+.bars{margin-top:10px;display:grid;gap:4px}
+.br{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}
+.br .tr{height:8px;background:var(--panel2);border-radius:4px;position:relative;overflow:hidden}
+.br .tr i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:4px}
+.br .tr i.f{background:var(--orange)}
+.br .tr em{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
+.br b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.bars.sc .br{grid-template-columns:6.6em minmax(0,1fr) 4.4em}.bars.sc .br b small{font-weight:400;color:var(--dim);font-size:11px}.bars.sc .br .tr i.full{background:var(--ok)}
+.mental{margin-top:10px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mt{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--panel2);position:relative;overflow:hidden}
+.mt i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}.mt i.low{background:var(--ng)}
+.chip{min-height:40px;padding:6px 13px;background:var(--panel);border:0;border-radius:20px;box-shadow:inset 0 0 0 .5px var(--line);font:600 14px inherit;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--acc);color:#fff;box-shadow:none}
+.chip small{font-size:12px;opacity:.7;margin-left:4px;font-weight:400}
+/* 進行 */
+.sbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.sbar div{background:var(--panel);border-radius:9px;padding:5px 6px;text-align:center;box-shadow:inset 0 0 0 .5px var(--line)}
+.sbar small{display:block;font-size:11px;color:var(--dim);line-height:1.3}
+.sbar b{font-size:19px;line-height:1.3;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog{height:6px;background:var(--panel2);border-radius:3px;margin:4px 0 10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .2s}
+.log{height:300px;overflow-y:auto;background:var(--panel);border-radius:10px;box-shadow:inset 0 0 0 .5px var(--line);padding:8px 12px;font-size:14px;line-height:1.55}
+.ev{padding:3px 0;border-bottom:.5px solid var(--line)}
+.ev.yr{font-weight:800;color:var(--acc);border:0;padding-top:10px}
+.ev.good{color:var(--ok);font-weight:700}.ev.bad{color:var(--ng);font-weight:700}
+.ev.gold{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 30%,transparent),transparent);font-weight:700;border-radius:4px;padding-left:4px}
+.ev.news{color:var(--dim);font-size:13px}
+.ev.eff{border:0;padding:0 0 4px 1.2em;display:flex;flex-wrap:wrap;gap:4px}
+.ev.eff span,.chg{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.p{color:var(--ok)}.m{color:var(--ng)}
+.ev.eff .p,.chg.p{background:color-mix(in srgb,var(--ok) 13%,transparent)}.ev.eff .m,.chg.m{background:color-mix(in srgb,var(--ng) 13%,transparent)}
+.brk{margin-top:12px}.brk h4{margin:0 0 2px;font-size:14px}.brk .tbl td,.brk .tbl th{padding:5px 4px;font-size:13px}
+.brk .tbl td.n,.brk .tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chs{list-style:none;margin:6px 0 0;padding:0;font-size:13px}.chs li{padding:5px 0;border-bottom:.5px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chs li span.q{color:var(--dim)}
+/* 年度結果 */
+.verdict{text-align:center;padding:4px 0 2px}
+.grade{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:6px 0 4px}
+.g{display:flex;flex-direction:column;align-items:center;font-size:32px;font-weight:900;line-height:1.05;opacity:.65}
+.g small{font-size:11px;font-weight:400;color:var(--dim);margin-bottom:3px}
+.g.last{font-size:64px;opacity:1}
+.g.S{color:var(--gold)}.g.A{color:var(--pur)}.g.B{color:var(--blue)}.g.C{color:#34a36b}.g.D{color:var(--ng)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:7px 4px;border-bottom:.5px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--dim);font-weight:600}
+.tbl td.n{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl tr.click{cursor:pointer}
+.news{margin:8px 0 0;padding:8px 12px;background:var(--panel);border-radius:8px;border-left:4px solid var(--gold);font-size:14px}
+.news.bad{border-color:var(--ng)}.news.good{border-color:var(--ok)}
+.scroll{overflow-x:auto}
+/* 総括 */
+.rank{text-align:center;padding:4px 0 8px}
+.rank .r{font-size:clamp(56px,20vw,88px);font-weight:900;line-height:1;margin:6px 0;color:var(--acc)}
+.rank .r.L{background:linear-gradient(180deg,#ffd84a,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank h2{font-size:24px}
+.cardimg{display:block;width:100%;border-radius:10px;box-shadow:0 0 0 .5px var(--line);margin-top:4px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:8px}
+/* モーダル */
+.modal{position:fixed;inset:0;background:rgba(10,10,30,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.modal .win{width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;margin:0;animation:pop .18s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.mbig{font-size:30px;font-weight:900;text-align:center;margin:10px 0}
+.mbig.ok{color:var(--ok)}.mbig.ng{color:var(--ng)}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--dim);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+.foot{text-align:center;font-size:12.5px;color:rgba(255,255,255,.9);margin-top:6px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.foot a{color:#fff}
+.flash{animation:fl .8s ease}
+@keyframes fl{0%,40%{background:color-mix(in srgb,var(--gold) 35%,transparent);border-radius:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:360px){.card{grid-template-columns:76px minmax(0,1fr)}.g.last{font-size:52px}}
+</style>
+</head>
+<body>
+<header class="mb">
+  <button class="logo" id="btn-start" type="button" aria-label="メニューを開く"><i></i></button>
+  <button class="app" id="btn-app" type="button">Engineer Legend Road</button>
+  <button id="btn-menu" type="button">メニュー</button>
+  <span class="st" id="task-tx">ようこそ</span>
+  <span class="clk" id="task-clk">2026年</span>
+</header>
+<div class="wrap">
+
+<!-- タイトル -->
+<section class="screen on" id="s-title">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>Engineer Legend Road</span></div>
+    <div class="body">
+      <div class="scene" id="t-scene"></div>
+      <h1 class="title">エンジニア・<br>レジェンド・ロード</h1>
+      <p class="lead">生まれた日から、定年の日まで。</p>
+      <p class="sub">高専か大学か、SIerか外資か、それとも起業か。選んだ道で、ひとりのエンジニア人生が変わります。</p>
+      <ol class="rules">
+        <li>進路や仕事を選び、<b>重点スキル</b>を2つ決めて伸ばす</li>
+        <li>社会人は<b>3年ずつ</b>進み、評価しだいで昇進も転職も起業も</li>
+        <li>経験を積むと、全34種の<b>スキル</b>に目覚めることも</li>
+        <li>定年で、年収や実績、<b>人との関わり</b>からキャリアのランクが決まる</li>
+      </ol>
+      <div id="t-cont" style="display:none">
+        <button class="btn cta" id="btn-continue" type="button">つづきから</button>
+        <p class="sub" id="t-contsub" style="margin:6px 0 0;text-align:center"></p>
+      </div>
+      <button class="btn cta" id="btn-new" type="button">新しい人生を始める</button>
+      <button class="btn small" id="btn-hof" type="button" style="display:none">歴代のエンジニア</button>
+      <p class="hint">進路を選ぶ画面ごとに、この端末に自動でセーブされます。</p>
+      <p class="hint">登場する企業・学校・大会・人物はすべて架空のものです。ゲーム内の設定や出来事はフィクションであり、実在する企業や組織、職業、働き方、進路などの選択を否定したり、特定の印象を与えたりする意図は一切ありません。</p>
+      <p class="credit">サッカー選手の人生ゲーム「<a href="https://kanasama0809.github.io/FLR/" target="_blank" rel="noopener">Football Legend Road</a>」にインスパイアされて作ったものです。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 誕生 -->
+<section class="screen" id="s-birth">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>新しい人生</span></div>
+    <div class="body">
+      <div class="kick">誕生</div>
+      <h2 style="font-size:26px">エンジニアの卵が生まれます</h2>
+      <p class="sub" style="margin-top:6px">名前を決めてください。素質と家庭環境はランダムです。……名前によっては、何かが起きるかも？</p>
+      <label class="fld">名前<input type="text" id="i-name" maxlength="14" autocomplete="off"></label>
+      <button class="btn small" id="btn-rname" type="button">名前をおまかせ</button>
+      <button class="btn cta" id="btn-born" type="button">誕生</button>
+    </div>
+  </div>
+</section>
+
+<!-- 汎用選択 -->
+<section class="screen" id="s-choice">
+  <div id="ch-top"></div>
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span id="ch-bar">選択</span></div>
+    <div class="body">
+      <div class="kick" id="ch-kick"></div>
+      <h2 id="ch-title" style="font-size:23px"></h2>
+      <p class="sub" id="ch-sub" style="margin-top:6px"></p>
+      <div id="ch-opts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 重点スキル -->
+<section class="screen" id="s-train">
+  <div id="tr-top"></div>
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>重点スキル</span></div>
+    <div class="body">
+      <div class="kick" id="tr-kick"></div>
+      <h2 style="font-size:23px">何を伸ばす？</h2>
+      <p class="sub" id="tr-sub" style="margin-top:6px">重点的に伸ばすスキルを2つ選びます。</p>
+      <div class="chips" id="tr-chips"></div>
+      <button class="btn cta" id="btn-train" type="button">この方針で進む</button>
+    </div>
+  </div>
+</section>
+
+<!-- 進行 -->
+<section class="screen" id="s-tick">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span id="tk-bar">進行中</span></div>
+    <div class="body">
+      <div class="kick" id="tk-kick"></div>
+      <h2 id="tk-title" style="font-size:23px"></h2>
+      <div class="sbar" id="tk-sbar"></div>
+      <div class="prog"><i id="tk-prog" style="width:0"></i></div>
+      <div class="log" id="tk-log" aria-live="polite"></div>
+      <button class="btn" id="btn-skip" type="button">最後まで飛ばす</button>
+      <button class="btn cta" id="btn-tknext" type="button" style="display:none">次へ</button>
+    </div>
+  </div>
+</section>
+
+<!-- 年度結果 -->
+<section class="screen" id="s-result">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span id="rs-bar">年度末</span></div>
+    <div class="body" id="rs-body"></div>
+  </div>
+  <div id="rs-card"></div>
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>次の一手</span></div>
+    <div class="body" id="rs-acts"></div>
+  </div>
+</section>
+
+<!-- 殿堂 -->
+<section class="screen" id="s-hof">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>歴代のエンジニア</span></div>
+    <div class="body">
+      <p class="sub">この端末でキャリアを終えたエンジニアたち。タップすると詳しく見られます。</p>
+      <div class="scroll"><table class="tbl" id="hof-t"></table></div>
+      <button class="btn small" id="btn-hofback" type="button">タイトルに戻る</button>
+    </div>
+  </div>
+</section>
+
+<!-- キャリア総括 -->
+<section class="screen" id="s-end">
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>キャリア総括</span></div>
+    <div class="body" id="en-body"></div>
+  </div>
+  <div class="win">
+    <div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>人生を残す</span></div>
+    <div class="body">
+      <img id="en-img" class="cardimg" alt="キャリアカード">
+      <p class="hint">画像は長押し（右クリック）でも保存できます。</p>
+      <div class="row2">
+        <button class="btn small" id="btn-copy" type="button">テキストをコピー</button>
+        <a class="btn small" id="btn-x" target="_blank" rel="noopener">Xでシェア</a>
+      </div>
+      <a class="btn small" id="btn-saveimg" download="engineer-legend-road.png">画像を保存</a>
+      <button class="btn cta" id="btn-again" type="button">次の人生へ</button>
+    </div>
+  </div>
+</section>
+
+<p class="foot"><a href="#" id="btn-reset">セーブデータを消す</a></p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="win"><div class="bar"><i class="tl"><b></b><b></b><b></b></i><span id="m-bar">お知らせ</span></div><div class="body" id="m-body"></div></div></div>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;};
+const sig=x=>1/(1+Math.exp(-x));
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const r=rnd(i+1);[a[i],a[r]]=[a[r],a[i]];}return a;};
+
+/* ============ データ ============ */
+const SEI='佐藤 鈴木 高橋 田中 渡辺 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 斎藤 清水 山崎 池田 橋本 石川 前田 藤田 岡田 村上 近藤 坂本 遠藤 青木 西村 福田 太田 藤井 岡本 三浦 原田 小野 竹内'.split(' ');
+const MEI='蓮 陽翔 湊 樹 悠真 大和 陸 結翔 碧 朝陽 颯 律 奏太 葵 陽菜 凛 結菜 紬 芽依 咲良 莉子 美月 さくら 結衣 千尋 翼 光 優 真琴 楓 一華 柚希 心春 拓海 航 健 翔太 隼 玲 澪'.split(' ');
+
+const AB=['CODE','ARCH','INFRA','DATA','SEC','UX','COMM','BIZ'];
+const ABJ={CODE:'実装',ARCH:'設計',INFRA:'インフラ',DATA:'データ/AI',SEC:'セキュリティ',UX:'UI/UX',COMM:'コミュ力',BIZ:'ビジネス'};
+const SOFT={COMM:1,BIZ:1,ARCH:1};
+const ROLES={
+ FE:{n:'フロントエンド',w:{CODE:.30,ARCH:.12,INFRA:.03,DATA:0,SEC:.05,UX:.30,COMM:.10,BIZ:.10}},
+ BE:{n:'バックエンド',w:{CODE:.32,ARCH:.26,INFRA:.14,DATA:.08,SEC:.10,UX:0,COMM:.06,BIZ:.04}},
+ SRE:{n:'インフラ/SRE',w:{CODE:.16,ARCH:.18,INFRA:.38,DATA:.06,SEC:.16,UX:0,COMM:.06,BIZ:0}},
+ ML:{n:'機械学習',w:{CODE:.22,ARCH:.12,INFRA:.08,DATA:.40,SEC:0,UX:0,COMM:.10,BIZ:.08}},
+ SEC:{n:'セキュリティ',w:{CODE:.18,ARCH:.10,INFRA:.20,DATA:0,SEC:.42,UX:0,COMM:.10,BIZ:0}},
+ GAME:{n:'ゲーム開発',w:{CODE:.30,ARCH:.14,INFRA:0,DATA:.06,SEC:0,UX:.26,COMM:.12,BIZ:.12}},
+ PM:{n:'プロダクトマネージャー',w:{CODE:0,ARCH:.10,INFRA:0,DATA:.10,SEC:0,UX:.18,COMM:.28,BIZ:.34}}};
+const TRAITS=[
+ {n:'タイピングが速い',r:'N',ab:{CODE:5}},{n:'凝り性',r:'N',ab:{ARCH:3,CODE:2}},{n:'機械いじり好き',r:'N',ab:{INFRA:5}},
+ {n:'数字に強い',r:'N',ab:{DATA:5}},{n:'用心深い',r:'N',ab:{SEC:5}},{n:'絵が上手',r:'N',ab:{UX:5}},{n:'人なつっこい',r:'N',ab:{COMM:5}},
+ {n:'おこづかい管理上手',r:'N',ab:{BIZ:5}},{n:'夜型',r:'N',ab:{CODE:3,INFRA:2}},{n:'好奇心旺盛',r:'N',ab:{DATA:2,ARCH:2,UX:1}},
+ {n:'バグを見つける目',r:'R',ab:{CODE:4,SEC:3}},{n:'整理整頓の鬼',r:'R',ab:{ARCH:6,INFRA:1}},{n:'分解魔',r:'R',ab:{INFRA:5,SEC:3}},
+ {n:'統計好き',r:'R',ab:{DATA:7}},{n:'センスの塊',r:'R',ab:{UX:7}},{n:'聞き上手',r:'R',ab:{COMM:6,BIZ:2}},{n:'商売っ気',r:'R',ab:{BIZ:7}},
+ {n:'集中力おばけ',r:'R',ab:{CODE:6,DATA:2}},
+ {n:'天性のハッカー',r:'SR',ab:{SEC:7,INFRA:4,CODE:2}},{n:'アーキテクトの眼',r:'SR',ab:{ARCH:8,INFRA:3}},{n:'10倍エンジニアの素質',r:'SR',ab:{CODE:9,ARCH:2}},
+ {n:'データの申し子',r:'SR',ab:{DATA:8,CODE:3}},{n:'デザインエンジニア',r:'SR',ab:{UX:7,CODE:4}},{n:'人たらし',r:'SR',ab:{COMM:8,BIZ:3}},{n:'起業家精神',r:'SR',ab:{BIZ:8,COMM:3}},
+ {n:'天才プログラマー',r:'SSR',ab:{CODE:8,ARCH:6,DATA:4,INFRA:3,SEC:3}},{n:'百年に一人の逸材',r:'SSR',ab:{CODE:4,ARCH:4,INFRA:4,DATA:4,SEC:4,UX:4,COMM:4,BIZ:4}},
+ {n:'フルスタックの化身',r:'SSR',ab:{CODE:5,ARCH:4,INFRA:5,UX:5,SEC:3,DATA:3}},{n:'カリスマ',r:'SSR',ab:{COMM:8,BIZ:8,UX:3,ARCH:2}}];
+const RW={N:55,R:30,SR:12,SSR:3};
+/* ---- スキル（働きながら目覚める） ---- */
+const SKILLS=[
+ {n:'天才プログラマー',r:'SSR',h:'実装を極める',d:'実装が絡む場面にとても強い（判定 +10）。毎年の評価 +1',tr:['天才プログラマー','10倍エンジニアの素質','集中力おばけ'],c:b=>G.ab.CODE>=90-b,chk:{CODE:10,ARCH:4},ev:()=>1},
+ {n:'圧倒的なリーダーシップ',r:'SSR',h:'人を率いる立場で、人の心をつかむ',d:'シニア以上のとき毎年の評価 +2。毎年、後輩が1人育つ。コミュ力・ビジネスの判定 +5',tr:['カリスマ','人たらし'],c:b=>G.ab.COMM>=84-b&&G.level>=3,chk:{COMM:5,BIZ:5},ev:()=>G.level>=3?2:0,yr:()=>addP('mentees',1)},
+ {n:'全知全能のフルスタック',r:'SSR',h:'すべての能力を高める',d:'あらゆる判定 +5。毎年の評価 +1.5',tr:['フルスタックの化身','百年に一人の逸材'],c:b=>AB.every(k=>G.ab[k]>=76-b),chk:{ALL:5},ev:()=>1.5},
+ {n:'伝説のOSSコミッター',r:'SSR',h:'名を上げながら、コードを書き続ける',d:'毎年、知名度 +4・感謝 +1。毎年の評価 +1',tr:['天才プログラマー','天性のハッカー'],c:b=>G.fame>=60-b*2&&G.ab.CODE>=80,ev:()=>1,yr:()=>{G.fame+=4;addP('thanks',1);}},
+ {n:'アジャイル開発の申し子',r:'SR',h:'リリースを重ね、チームと顧客をつなぐ',d:'リリース回数が1.5倍。PdMや顧客とのやり取りに強い（判定 +6）。毎年の評価 +1',tr:['好奇心旺盛','デザインエンジニア'],c:b=>G.rels>=50&&av(['ARCH','COMM','UX'])>=70-b,chk:{UX:6,BIZ:6,COMM:3},ev:()=>1,rel:1.5},
+ {n:'10倍エンジニア',r:'SR',h:'たくさんのPRをマージする',d:'マージするPRが2倍。毎年の評価 +1',tr:['10倍エンジニアの素質','タイピングが速い'],c:b=>G.ab.CODE>=84-b&&G.prs>=2500,ev:()=>1,pr:2},
+ {n:'障害対応の守護神',r:'SR',h:'たくさんの障害を乗り越える',d:'インフラ・実装の判定 +8。障害の多い年ほど評価が上がる',tr:['機械いじり好き','分解魔','天性のハッカー'],c:b=>(G.incT||0)>=35&&G.ab.INFRA>=76-b,chk:{INFRA:8,CODE:3},ev:Y=>Math.min(2,Y.inc*.25)},
+ {n:'設計の哲学者',r:'SR',h:'設計を極める',d:'設計の判定 +8。毎年の評価 +1',tr:['アーキテクトの眼','整理整頓の鬼','凝り性'],c:b=>G.ab.ARCH>=84-b,chk:{ARCH:8},ev:()=>1},
+ {n:'交渉の達人',r:'SR',h:'ビジネスの力を磨く',d:'ビジネス・コミュ力の判定 +8。年収 +8%',tr:['商売っ気','起業家精神','おこづかい管理上手'],c:b=>G.ab.BIZ>=80-b,chk:{BIZ:8,COMM:4},sal:1.08},
+ {n:'データドリブンの鬼',r:'SR',h:'データ/AIを極める',d:'データ/AIの判定 +8。毎年の評価 +0.5',tr:['データの申し子','統計好き','数字に強い'],c:b=>G.ab.DATA>=82-b,chk:{DATA:8},ev:()=>.5},
+ {n:'セキュリティの番人',r:'SR',h:'セキュリティを極める',d:'セキュリティの判定 +10。毎年の評価 +0.5',tr:['用心深い','天性のハッカー','バグを見つける目'],c:b=>G.ab.SEC>=80-b,chk:{SEC:10},ev:()=>.5},
+ {n:'UXの魔術師',r:'SR',h:'使う人の気持ちを形にする',d:'UI/UXの判定 +8。毎年の評価 +0.5',tr:['センスの塊','絵が上手','デザインエンジニア'],c:b=>G.ab.UX>=82-b,chk:{UX:8},ev:()=>.5},
+ {n:'鋼のメンタル',r:'SR',h:'つらい選択を、何度も乗り越える',d:'メンタルの減りが4割少なくなる',tr:['夜型','集中力おばけ'],c:b=>(G.drain||0)>=160-b*4&&G.age>=28,mred:.4},
+ {n:'見積もりの神',r:'SR',h:'設計とビジネス、両方の目を持つ',d:'評価の「運」のぶれが半分になる',tr:['凝り性','アーキテクトの眼'],c:b=>av(['ARCH','BIZ'])>=76-b,luck:.5},
+ {n:'炎上請負人',r:'SR',h:'炎上案件を鎮火する',d:'イベントで評価が下がるとき、下がり幅が半分になる',tr:[],c:()=>G.awards.some(a=>a.n.includes('炎上')),modred:.5},
+ {n:'技術ブログの人',r:'SR',h:'発信を続けて、名を知られる',d:'毎年、知名度 +3・感謝 +1',tr:['好奇心旺盛','人なつっこい'],c:b=>G.fame>=30-b&&G.ab.COMM>=65,yr:()=>{G.fame+=3;addP('thanks',1);}},
+ {n:'副業の鬼',r:'SR',h:'本業の外でも稼ぐ',d:'毎年、副業で100〜300万円の収入',tr:['商売っ気','起業家精神'],c:b=>G.ab.BIZ>=70-b&&G.assets>=3000,side:1},
+ {n:'シリアルアントレプレナー',r:'SR',h:'起業して、ビジネスを磨く',d:'自分の会社では、資金調達の評価 +2',tr:['起業家精神','カリスマ'],c:b=>G.jobs.some(j=>j.tier==='X')&&G.ab.BIZ>=72-b,fund:2},
+ {n:'育ての親',r:'R',h:'たくさんの後輩を育てる',d:'毎年、後輩が1人育つ',tr:['聞き上手','人なつっこい'],c:b=>(G.mentees||0)>=18-b/2,yr:()=>addP('mentees',1)},
+ {n:'ドキュメントの鬼',r:'R',h:'たくさん感謝される',d:'毎年、誰かに感謝される',tr:['整理整頓の鬼'],c:b=>(G.thanks||0)>=14-b/2,yr:()=>addP('thanks',1)},
+ {n:'社内政治の達人',r:'R',h:'会社員として、上まで登る',d:'評価の内訳の「上司・社長」がマイナスにならない',tr:['人たらし'],c:b=>EMP()&&G.ab.COMM>=70-b&&G.level>=4,boss:1},
+ {n:'定時退社の求道者',r:'R',h:'プライベートを大切にする',d:'メンタルの減りが2割少なくなる。毎年プライベート +1',tr:[],c:()=>(G.life||0)>=6,mred:.2,yr:()=>addP('life',1)},
+ {n:'AIネイティブ',r:'R',h:'若いうちに、実装とAIを磨く',d:'マージするPRが1.3倍。実装・データの判定 +4',tr:['好奇心旺盛'],c:b=>av(['CODE','DATA'])>=74-b&&G.age<=40,pr:1.3,chk:{CODE:4,DATA:4}},
+ {n:'投資の才',r:'R',h:'資産を築く',d:'毎年、資産が3%増える',tr:['おこづかい管理上手','数字に強い'],c:b=>G.assets>=5000-b*100,yr:()=>{G.assets=Math.round(G.assets*1.03);}},
+ {n:'ショートカットキーの鬼',r:'R',h:'若いうちに、手を速くする',d:'マージするPRが1.2倍',tr:['タイピングが速い'],c:b=>G.ab.CODE>=70-b&&G.age<=32,pr:1.2},
+ {n:'会議ファシリテーター',r:'R',h:'会議を回す立場になる',d:'毎年の評価 +0.5。コミュ力の判定 +4',tr:['聞き上手'],c:b=>G.ab.COMM>=72-b&&G.level>=2,ev:()=>.5,chk:{COMM:4}},
+ {n:'雑談力',r:'R',h:'人なつっこさを仕事に活かす',d:'評価の内訳の「上司・社長」+1',tr:['人なつっこい','人たらし'],c:b=>G.ab.COMM>=66-b&&EMP(),bossAdd:1},
+ {n:'英語ペラペラ',r:'R',h:'外資で3年以上働く',d:'年収 +5%',tr:[],c:()=>G.hist.filter(h=>h.rec&&TIER.S.names.includes(h.co)).length>=3,sal:1.05},
+ {n:'転職の達人',r:'R',h:'いくつもの職場を渡り歩く',d:'年収 +5%',tr:[],c:()=>G.jobs.length>=4,sal:1.05},
+ {n:'一人情シス',r:'R',h:'小さな会社で、なんでも屋になる',d:'毎年、感謝 +1。インフラの判定 +4',tr:['機械いじり好き'],c:b=>['C','D'].includes(G.co.tier)&&G.ab.INFRA>=64-b,yr:()=>addP('thanks',1),chk:{INFRA:4}},
+ {n:'レガシーの守り人',r:'R',h:'古いシステムを守り続ける',d:'毎年の評価 +1',tr:[],c:()=>G.flags.legacy&&G.age>=40,ev:()=>1},
+ {n:'なぜか動かせる人',r:'R',h:'なぜか動くコードを生み出す',d:'評価の「運」がいつも +1',tr:[],c:()=>G.awards.some(a=>a.n.includes('なぜか動く')),luckAdd:1},
+ {n:'締切駆動開発',r:'R',h:'つらい選択を重ねる',d:'毎年の評価 +1。ただし、メンタルの減りが2割増える',tr:['夜型'],c:()=>(G.drain||0)>=100,ev:()=>1,mred:-.2},
+ {n:'主食はエナドリ',r:'R',h:'ある日、突然',d:'メンタルの減りが1割少なくなる。机の下に空き缶のタワーができる',tr:[],c:()=>G.age>=25&&Math.random()<.1,mred:.1}];
+const SKDEX='elr_skdex_v1';
+const SK=n=>SKILLS.find(s=>s.n===n);
+const own=()=>G&&G.skills?G.skills.map(SK).filter(Boolean):[];
+const hasSk=n=>!!(G&&G.skills&&G.skills.includes(n));
+function skB(ks){let t=0;own().forEach(s=>{if(s.chk)t+=ks.reduce((a,k)=>a+(s.chk[k]||s.chk.ALL||0),0)/ks.length;});return t;}
+const skSum=(f,Y)=>own().reduce((a,s)=>a+(s[f]?(typeof s[f]==='function'?s[f](Y):s[f]):0),0);
+const skMul=f=>own().reduce((a,s)=>a*(s[f]||1),1);
+function skCheck(Y,out){
+ G.skills=G.skills||[];
+ const el=SKILLS.filter(s=>{if(G.skills.includes(s.n))return false;const b=s.tr.some(t=>G.traits.includes(t))?10:0;try{return !!s.c(b);}catch(e){return false;}});
+ if(!el.length||Math.random()>=.45*Math.pow(.6,G.skills.length))return;
+ const s=pick(el);G.skills.push(s.n);(Y.sk=Y.sk||[]).push(s.n);out.push({t:`✨ スキル獲得：${s.n}`,c:'gold'});G.hist.push({y:G.year,t:'スキル「'+s.n+'」に目覚めた'});
+ const dx=load(SKDEX)||[];if(!dx.includes(s.n)){dx.push(s.n);store(SKDEX,dx);}
+}
+const skChip=n=>{const s=SK(n);return s?`<button type="button" class="skill ${s.r}" data-sk="${esc(n)}">★ ${esc(n)}</button>`:'';};
+function skInfo(n){const s=SK(n);if(!s)return;modal({bar:'スキル',title:'★ '+esc(n),html:`<p><span class="trait ${s.r}">${s.r}</span></p><p>${esc(s.d)}</p>${s.tr.length?`<p class="sub" style="font-size:12px">目覚めやすくなる素質：${s.tr.map(esc).join('、')}</p>`:''}`,btns:[{t:'閉じる',cta:1}]});}
+function showDex(){
+ const dx=load(SKDEX)||[];
+ const row=s=>dx.includes(s.n)?`<li><span class="trait ${s.r}">${s.r}</span> <b>${esc(s.n)}</b><br><span class="sub">${esc(s.d)}</span></li>`:`<li><span class="trait ${s.r}">${s.r}</span> <b>？？？</b><br><span class="sub">ヒント：${esc(s.h)}</span></li>`;
+ modal({bar:'スキル図鑑',title:`スキル図鑑　${SKILLS.filter(s=>dx.includes(s.n)).length} / ${SKILLS.length}`,html:`<p class="sub" style="font-size:12px">働くうちに、条件を満たすと目覚めます。関係する素質を持っていると目覚めやすくなります。</p><ul class="dex">${SKILLS.map(row).join('')}</ul>`,btns:[{t:'閉じる',cta:1}]});
+}
+
+const FAMILY=[
+ {n:'ふつうの家庭',ab:{},d:'のびのび育つ。'},{n:'両親がエンジニア',ab:{CODE:3,INFRA:2},pc:1,d:'家にパソコンが3台ある。'},
+ {n:'商売人の家',ab:{BIZ:4,COMM:2},d:'レジ打ちの音が子守歌。'},{n:'ゲーム好きの兄がいる',ab:{UX:2,CODE:2},pc:1,d:'コントローラーを握って育つ。'},
+ {n:'デザイナーの親',ab:{UX:4,COMM:1},d:'色鉛筆が120色ある。'},{n:'研究者の親',ab:{DATA:3,ARCH:2},d:'本棚が天井まである。'},{n:'にぎやかな大家族',ab:{COMM:4,BIZ:1},d:'いつも誰かが話している。'}];
+const TIER={
+ S:{core:84,pay:2.3,cap:5,lab:'外資メガテック',names:['ゼノフォルト','クワントリー','オムニリス・システムズ','ヴァルナコード','ストラタモーフ']},
+ A:{core:76,pay:1.35,cap:6,lab:'メガベンチャー',names:['ハラペコ・ラボ','ツチノコ・テック','ゴロゴロネット','ウミガメペイ','ドンブリゲームス','ミノムシ']},
+ B:{core:68,pay:1.2,cap:6,lab:'大手SIer',names:['日本ぜんぶ情報システム','東西南北データサービス','大盛り情報','ぬかどこ通信システムズ','帝都カタカタ電算']},
+ C:{core:61,pay:1.0,cap:5,lab:'中堅Web企業',names:['モモンガ開発','ゆるふわWeb','ピクセルだんご','ひよこクラフト','あさやけ開発']},
+ D:{core:52,pay:.82,cap:4,lab:'SES企業',names:['カッパ情報サービス','ほおずきソフト','コマドリ情報','みかんテクノ']},
+ SU:{core:66,pay:.9,cap:6,lab:'スタートアップ',names:['ドロナワAI','イチカバチカ','ハッタリスケール','ユメマクラ','ノリトイキオイ','トビウオ・ロボティクス']},
+ F:{core:64,pay:1,cap:9,lab:'フリーランス'},X:{core:60,pay:1,cap:9,lab:'自分の会社'}};
+const BASE=[350,450,600,780,980,1300,1800];
+const MINAGE=[0,0,25,28,32,37,41];
+const lvByAge=a=>MINAGE.filter(x=>a>=x).length-1;
+const EVM={S:1.25,A:1.1,B:1,C:.94,D:.85};
+const PROJ=['決済システムのリプレイス','新規アプリの立ち上げ','社内基盤のクラウド移行','レコメンドの改善','管理画面の全面刷新','大型セールの負荷対策','AIチャット機能の追加','レガシーシステムの移行','マイクロサービス化','認証基盤の刷新','新イベントの実装','監視ダッシュボード構築','データ基盤の構築','脆弱性診断','スマホアプリv2','APIの性能改善','モノレポ移行','障害の再発防止','新規事業のMVP','海外展開対応'];
+const NEWS=['汎用AIエージェントが一般家庭に普及','量子クラウドの商用サービスが始まる','ARグラスの出荷台数がスマホを超える','月面データセンターが稼働','プログラミングが義務教育の必修科目に','自動運転タクシーが全国で解禁','脳波で操作するキーボードが話題に','AIがコードの9割を書く時代へ','大手クラウドで世界規模の障害','新しいプログラミング言語が大流行'];
+
+/* ============ 状態 ============ */
+const SAVEKEY='elr_save_v1',HOFKEY='elr_hof_v1',BIRTH_YEAR=2026;
+let G=null;
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const load=k=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null;}catch(e){return null;}};
+const save=()=>{if(G)store(SAVEKEY,G);};
+const clearSave=()=>{try{localStorage.removeItem(SAVEKEY);}catch(e){}};
+
+const AGEF=[.05,.06,.07,.08,.09,.1,.14,.18,.22,.26,.3,.34,.38,.43,.48,.53,.58,.63,.68,.72,.76,.8,.84,.87,.9,.92,.94,.96,.97,.98,.99,.995];
+const fA=a=>a>=32?1:AGEF[a]||.05;
+const av=ks=>ks.reduce((s,k)=>s+G.ab[k],0)/ks.length;
+const exp=()=>70*fA(G.age);
+const ovrAt=r=>{const w=ROLES[r].w;let s=0;for(const k in w)s+=w[k]*G.ab[k];return s;};
+const bestRole=()=>Object.keys(ROLES).sort((a,b)=>ovrAt(b)-ovrAt(a))[0];
+const ovr=()=>Math.round(G.role?ovrAt(G.role):av(AB));
+const co=()=>G.co;
+const T=()=>TIER[G.co.tier];
+const man=v=>{v=Math.round(v);if(Math.abs(v)>=10000){const o=v/10000;return (o>=100?Math.round(o):Math.round(o*10)/10)+'億円';}return v.toLocaleString('ja-JP')+'万円';};
+function titleName(){
+ if(!G.co)return schName();
+ if(G.co.tier==='F')return 'フリーランス';
+ if(G.co.tier==='X')return G.co.listed?'代表取締役':'CEO（創業者）';
+ const pm=G.role==='PM';
+ const t=['新人','メンバー',pm?'シニアPM':'シニアエンジニア',pm?'リードPM':'テックリード',G.track==='mgmt'?'マネージャー':(pm?'プリンシパルPM':'プリンシパル'),G.track==='mgmt'?'部長':'フェロー','CTO'];
+ return t[G.level];
+}
+const SCH={'小学校':['ひだまり小学校','どんぐり小学校','たんぽぽ台小学校','かえるが丘小学校'],'中学校':['ねこやなぎ中学校','くすのき坂中学校','あかとんぼ中学校','もぐらが丘中学校'],
+ '進学校':['私立 方程式学園高校','私立 知恵の輪学院','私立 万年筆学園高校'],'普通高校':['県立 そよかぜ高校','県立 たけのこ高校','県立 ふくろう高校','県立 ひまわり坂高校'],
+ '工業高校':['県立 はんだごて工業高校','県立 ねじまき工業高校','県立 歯車工業高校'],'高専':['うずしお工業高専','やまびこ工業高専','こがらし工業高専'],
+ '通信制高校':['おうちで学園高校（通信制）','ひかり回線学園（通信制）','まどろみ学院（通信制）'],'難関大学':['天ノ川工科大学','雲の上大学','極北工科大学'],
+ '中堅大学':['のびのび情報大学','ほどほど大学','ゆうやけ情報大学'],'大学':['のびのび情報大学','まんなか大学'],'専門学校':['カタカタITカレッジ','エンターキー専門学校','タイピング総合専門学校']};
+function schName(){
+ const k=G.school;if(!k)return '';G.sn=G.sn||{};
+ if(!G.sn[k]){if(k==='大学院'){const u=G.sn['難関大学']||G.sn['中堅大学']||G.sn['大学'];G.sn[k]=u?u+'大学院':'ふかぼり大学院';}else G.sn[k]=SCH[k]?pick(SCH[k]):k;}
+ return G.sn[k];
+}
+function affil(){if(G.co)return G.co.name;return schName()||'自宅';}
+/* ============ ドット絵 ============ */
+const SKINS=['#f6d7bd','#efc9a6','#e5b993','#d6a57d','#c18d63','#a8744f'];
+const HAIRS=['#1d1a1a','#2f2420','#4a3326','#6b4a2f','#2a2f45','#7a2e2e'];
+const SHIRTS=['#3d6ee6','#e0482a','#18804a','#8a3cc8','#f2b51c','#333344','#1aa3b8','#e86fa0'];
+function pix(seed,age,o){
+ o=o||{};const R=[];const r=(x,y,w,h,c)=>R.push([x,y,w,h,c]);
+ const skin=SKINS[seed%6],hs=(seed>>3)%4;let hair=HAIRS[(seed>>5)%6];
+ if(age>=62)hair='#c9c6c0';else if(age>=52)hair='#8d8a86';
+ const shirt=o.shirt||SHIRTS[(seed>>7)%8];
+ if(age<2){ // 赤ちゃん
+  r(4,5,8,7,skin);r(7,4,2,1,hair);r(6,8,1,1,'#222');r(9,8,1,1,'#222');r(7,10,2,1,'#d98a7a');r(5,9,1,1,'#f2a0a0');r(10,9,1,1,'#f2a0a0');
+  r(4,12,8,4,'#f7e3a0');r(6,12,4,1,'#fff');return R;}
+ // 髪（後ろ）
+ if(hs===2&&age<52)r(3,4,10,8,hair);
+ r(4,4,8,7,skin); // 顔
+ const bald=age>=58&&hs===0;
+ if(!bald){r(4,2,8,2,hair);r(3,3,1,3,hair);r(12,3,1,3,hair);r(4,4,2,1,hair);if(hs===1){r(5,1,1,1,hair);r(8,1,1,1,hair);r(10,1,1,1,hair);}if(hs===3){r(6,1,4,1,hair);}}
+ else{r(3,4,1,2,hair);r(12,4,1,2,hair);}
+ // 目
+ const gl=o.glasses;
+ if(gl){r(5,6,3,1,'#222');r(8,6,3,1,'#222');r(5,7,1,1,'#222');r(7,7,1,1,'#222');r(8,7,1,1,'#222');r(10,7,1,1,'#222');r(6,7,1,1,'#333');r(9,7,1,1,'#333');}
+ else{r(6,7,1,1,'#222');r(9,7,1,1,'#222');}
+ r(7,9,2,1,age<12?'#d9776a':'#b9785e');
+ if(age<15){r(5,8,1,1,'#f2a0a0');r(10,8,1,1,'#f2a0a0');}
+ r(7,11,2,1,skin);
+ // 服
+ if(age>=12&&age<18&&o.uniform){r(3,12,10,4,'#1f2a4a');r(6,12,4,1,'#fff');r(7,13,2,1,'#c22');}
+ else if(o.suit){r(3,12,10,4,'#2b2f3a');r(6,12,4,2,'#fff');r(7,12,2,3,o.tie||'#c22');}
+ else{r(3,12,10,4,shirt);r(6,12,1,2,'#fff');r(9,12,1,2,'#fff');}
+ if(o.laptop){r(2,14,12,2,'#b9bcc6');r(2,13,12,1,'#7d8090');r(7,14,2,1,'#e9ecf5');}
+ return R;
+}
+function pixSVG(R,bg){return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${bg?`<rect width="16" height="16" fill="${bg}"/>`:''}${R.map(p=>`<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="${p[4]}"/>`).join('')}</svg>`;}
+function avaOpt(age){
+ age=age==null?G.age:age;
+ const o={glasses:G.ab.CODE>62||G.glass,laptop:age>=15,shirt:SHIRTS[(G.seed>>7)%8]};
+ if(age>=12&&age<18&&G.school&&!/通信|独学/.test(G.school))o.uniform=1;
+ if(G.co&&(G.co.tier==='B'||(G.level>=5&&G.track==='mgmt')||G.co.listed))o.suit=1,o.tie=['#c22','#225','#d91'][G.seed%3];
+ if(G.co&&G.co.tier==='S')o.shirt='#1d1d1f';
+ return o;
+}
+const avatar=age=>pixSVG(pix(G.seed,age==null?G.age:age,avaOpt(age)));
+function titleScene(){
+ const seed=rnd(99999);const R=pix(seed,27,{glasses:1,laptop:0});
+ const off=(dx,dy,s)=>R.map(p=>`<rect x="${dx+p[0]*s}" y="${dy+p[1]*s}" width="${p[2]*s}" height="${p[3]*s}" fill="${p[4]}"/>`).join('');
+ let code='';const cols=['#7ee0a0','#ffd166','#8fb8ff','#f4a2c8','#cfd3dc'];
+ for(let i=0;i<7;i++){let x=34;const y=13+i*4;let n=1+rnd(3);if(i%3==2)x+=4;for(let j=0;j<n;j++){const w=3+rnd(10);code+=`<rect x="${x}" y="${y}" width="${w}" height="2" fill="${pick(cols)}"/>`;x+=w+2;}}
+ return `<svg viewBox="0 0 96 54" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+ <rect width="96" height="54" fill="#cfe0ff"/><rect y="44" width="96" height="10" fill="#8a6a4a"/><rect y="44" width="96" height="1" fill="#b48c62"/>
+ <rect x="28" y="7" width="44" height="34" fill="#d8d3c3"/><rect x="28" y="7" width="44" height="1" fill="#fff"/><rect x="31" y="10" width="38" height="28" fill="#141a2e"/>${code}
+ <rect x="62" y="37" width="2" height="2" fill="#7ee0a0"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect>
+ <rect x="45" y="41" width="10" height="3" fill="#b0aa98"/><rect x="40" y="44" width="20" height="2" fill="#9c9684"/>
+ <rect x="74" y="38" width="5" height="6" fill="#e0482a"/><rect x="75" y="36" width="3" height="2" fill="#fff"/>
+ <rect x="83" y="34" width="8" height="10" fill="#9c5a3c"/><rect x="85" y="24" width="4" height="10" fill="#3fb06f"/><rect x="82" y="27" width="3" height="4" fill="#2f8f5a"/><rect x="89" y="25" width="3" height="4" fill="#2f8f5a"/>
+ ${off(1,20,1.9)}</svg>`;
+}
+
+/* ============ UI部品（ウィンドウ） ============ */
+function setTask(){
+ $('task-clk').textContent=(G?G.year:BIRTH_YEAR)+'年';
+ $('task-tx').textContent=G?`${G.name}｜${G.age}歳｜${affil()}${G.co?'｜'+titleName():''}`:'ようこそ';
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);setTask();}
+const BAR=t=>`<div class="bar"><i class="tl"><b></b><b></b><b></b></i><span>${t}</span></div>`;
+const meter=v=>`<span class="mt"><i class="${v<35?'low':''}" style="width:${clamp(v,0,100)}%"></i></span>`;
+const roundAb=()=>{const o={};AB.forEach(k=>o[k]=G.ab[k]);return o;};
+const snap=()=>({ovr:ovr(),age:G.age,ab:roundAb()});
+function cardHTML(prev){return `<div class="win">${BAR('プロフィール')}<div class="body">${cardInner(prev)}</div></div>`;}
+function cardInner(prev){
+ const o=ovr();const d=prev?o-prev.ovr:0;
+ const tr=G.traits.map(t=>`<span class="trait ${G.trR[t]||'N'}">${esc(t)}</span>`).join('');
+ const bars=AB.map(k=>{const v=Math.round(G.ab[k]);const pv=prev?Math.round(prev.ab[k]):v;const f=G.focus&&G.focus.includes(k);
+  return `<div class="br"><span>${ABJ[k]}</span><span class="tr">${v>pv?`<em style="width:${v}%"></em>`:''}<i class="${f?'f':''}" style="width:${Math.min(v,pv)}%"></i></span><b>${v}</b></div>`;}).join('');
+ return `<div class="card"><div class="ava">${avatar()}</div><div>
+  <div class="nm">${esc(G.name)}</div>
+  <div class="meta">${G.age}歳｜${esc(affil())}${G.co?'<br>'+esc(titleName())+(G.role&&G.co.tier!=='X'?'・'+ROLES[G.role].n:''):''}</div>
+  <div class="ovr"><small>${G.role?'職種スキル':'総合'}</small><b class="dot">${o}</b>${prev&&d?`<small class="${d>0?'up':'dn'}">${d>0?'+':''}${d}</small>`:''}</div>
+ </div></div>
+ <div class="chips">${tr}</div>
+ ${G.skills&&G.skills.length?`<div class="chips sks">${G.skills.map(skChip).join('')}</div>`:''}
+ <div class="bars">${bars}</div>
+ <div class="mental">メンタル ${meter(G.mental)}${G.co?`<span>貯金 ${man(G.assets)}</span>`:''}</div>`;
+}
+function choose(o){
+ $('ch-top').innerHTML=o.card===false?'':cardHTML(o.prev);
+ $('ch-bar').textContent=o.bar||'選択';$('ch-kick').textContent=o.kick||'';$('ch-title').textContent=o.title;$('ch-sub').innerHTML=o.sub||'';
+ const box=$('ch-opts');box.innerHTML='';
+ o.opts.forEach(op=>{const b=document.createElement('button');b.className='opt';b.type='button';
+  b.innerHTML=`<b>${op.tag?`<span class="tag ${op.tag}">${op.tagL||op.tag}</span>`:''}${esc(op.t)}</b>${op.d?`<small>${op.d}</small>`:''}`;
+  if(op.dis)b.disabled=true;b.onclick=()=>op.on();box.appendChild(b);});
+ show('s-choice');
+}
+function modal(o){
+ $('m-bar').textContent=o.bar||'お知らせ';
+ const b=$('m-body');b.innerHTML=(o.title?`<h3 style="font-size:19px;margin-bottom:8px">${o.title}</h3>`:'')+(o.html||'');
+ (o.btns||[{t:'OK'}]).forEach(x=>{const e=document.createElement('button');e.className='btn'+(x.cta?' cta':'');e.type='button';
+  e.innerHTML=esc(x.t)+(x.d?`<small>${x.d}</small>`:'');
+  e.onclick=()=>{closeModal();x.on&&x.on();};b.appendChild(e);});
+ $('modal').classList.add('on');
+ const f=b.querySelector('.btn');f&&f.focus({preventScroll:true});
+}
+const closeModal=()=>$('modal').classList.remove('on');
+function judge(label,chance,onPass,onFail,okT,ngT){
+ $('m-bar').textContent='合否通知';
+ $('m-body').innerHTML=`<h3 style="font-size:19px;text-align:center">${label}</h3><div class="dots"><i></i><i></i><i></i></div><p class="sub" style="text-align:center">結果を待っています……</p>`;
+ $('modal').classList.add('on');
+ const pass=Math.random()<chance;
+ setTimeout(()=>{modal({bar:'合否通知',html:`<p class="sub" style="text-align:center;margin:0">${label}</p><div class="mbig ${pass?'ok':'ng'}">${pass?(okT||'合格！'):(ngT||'不合格……')}</div>`,
+  btns:[{t:'つづける',cta:1,on:pass?onPass:onFail}]});},1100);
+}
+const bump=(k,n)=>{G.ab[k]=clamp(G.ab[k]+n,1,99);if(n>0)G.pot[k]=Math.min(99,G.pot[k]+n*.5);};
+const chk=(ks,th)=>sig((av(ks)+skB(ks)-th)/5);
+const addP=(k,n)=>{G[k]=Math.max(0,(G[k]||0)+n);};
+
+const PEOPLE={
+ guide:{n:'ガイドbot',c:'#3aa776',i:'G',bot:1},hosp:{n:'産院',c:'#e2719f',i:'産'},mom:{n:'おかあさん',c:'#e8833a',i:'母'},dad:{n:'おとうさん',c:'#4f7bd8',i:'父'},
+ friend:{n:'友達',c:'#8a5cd6',i:'友'},teacher:{n:'担任の先生',c:'#3d8f6a',i:'先'},career:{n:'進路相談室',c:'#2f7fa8',i:'進'},heart:{n:'心の声',c:'#8b9096',i:'心'},
+ exam:{n:'合否通知',c:'#6f757b',i:'通',bot:1},mentor:{n:'メンター',c:'#0f6b60',i:'メ'},agent:{n:'就活エージェント',c:'#c06a1f',i:'就'},hr:{n:'人事',c:'#566b8a',i:'人'},
+ jagent:{n:'転職エージェント',c:'#c06a1f',i:'転'},prog:{n:'進捗bot',c:'#3aa776',i:'bot',bot:1},news:{n:'ニュースbot',c:'#6f757b',i:'N',bot:1},award:{n:'表彰bot',c:'#d9a300',i:'賞',bot:1},
+ eval:{n:'評価bot',c:'#5b8def',i:'評',bot:1},boss:{n:'社長',c:'#d9532c',i:'社'},pdm:{n:'PdM 小野',c:'#5b8def',i:'PM'},client:{n:'顧客',c:'#9b6b3a',i:'客'},
+ alert:{n:'アラートbot',c:'#c8382a',i:'!',bot:1},lead:{n:'上司',c:'#566b8a',i:'上'},conf:{n:'カンファレンス運営',c:'#8a5cd6',i:'C'},hunter:{n:'ヘッドハンター',c:'#333a40',i:'H'},
+ cowork:{n:'同僚',c:'#2f7fa8',i:'同'},duck:{n:'アヒル',c:'#e0b100',i:'ア'},family:{n:'親戚のおじさん',c:'#9b6b3a',i:'叔'},user:{n:'ユーザー',c:'#e2719f',i:'U'},
+ life:{n:'人生bot',c:'#0f6b60',i:'人',bot:1},hof:{n:'殿堂bot',c:'#d9a300',i:'殿',bot:1},invest:{n:'投資家',c:'#333a40',i:'投'}};
+const EVW={'家のパソコン、分解してみたい':'heart','ゲームは1日何時間？':'mom','友達がゲーム内でつくった回路を見せてくれた':'friend','文化祭でゲームを展示しないかと誘われた':'friend',
+ 'ネットでプログラミング仲間ができた':'heart','夜ふかししてコードを書きたい':'heart','はじめてのアルバイト':'heart','学校のシステムに脆弱性を見つけた':'heart','進路について親と話し合う':'dad',
+ 'OSSにはじめてプルリクエストを送る？':'heart','書いた技術ブログが少しバズった':'friend','友達に「一緒に何か作ろう」と誘われた':'friend',
+ '炎上プロジェクトに放り込まれた':'lead','深夜2時、本番障害のアラート':'alert','新しい技術の採用を検討している':'cowork','AIの新モデルが業界を揺らしている':'news','上司が交代した':'hr',
+ 'カンファレンスでの登壇を頼まれた':'conf','副業しないかと誘われた':'friend','新人の教育係を任された':'lead','海外拠点への赴任を打診された':'hr','ヘッドハンターから連絡が来た':'hunter',
+ '異動の打診があった':'hr','なぜか動くコードが生まれた':'heart','PdMから「思ってたのと違う」と言われた':'pdm','顧客から「もっとパッとした感じに」と言われた':'client','社長の鶴の一声':'boss',
+ '金曜17時、デプロイしたい':'heart','本番DBでDELETE文を実行しようとしている':'heart','1日8時間、会議が入っている':'heart','机のアヒルに話しかけていたら、バグの原因がわかった':'duck',
+ 'ひどいコードの作者を調べたら、3年前の自分だった':'heart','正月、親戚に「パソコン直して」と頼まれた':'family','「ちょっとした修正」を頼まれた':'pdm','ユーザーから手紙が届いた':'user','朝、体が動かない':'heart'};
+Object.assign(EVW,{"新卒が、自分より速くコードを書く": "heart", "社内の技術が、まるごと入れ替わる": "lead", "マネージャーにならないかと打診された": "lead", "親の介護が始まった": "family", "役職定年の通知が来た": "hr", "「昔はこうだった」と言いかけた": "heart", "コードの小さい文字が読めなくなってきた": "heart", "20年前に書いたシステムの障害で呼び出された": "alert", "若手に「この会社に未来はありますか」と聞かれた": "cowork", "カンファレンスで「昔、記事を読んでいました」と言われた": "conf", "育休を取るか迷っている": "heart", "リリース前夜、テストが1件だけ落ちる": "prog", "「これ、どれくらいで終わる？」と聞かれた": "pdm", "「全部いい感じにしておいて」と言われた": "boss", "夜22時、上司から「至急」とだけ届いた": "lead", "オンライン会議で、ずっとミュートのまま熱弁していた": "cowork", "使っているライブラリの作者が、メンテをやめた": "news", "辞めた人が作ったExcelマクロが動かない": "cowork", "評価面談で「もっと主体性を」と言われた": "lead", "仕様書の最終更新日が8年前だった": "heart", "訓練用の偽メールを、うっかり開いた": "alert", "チームで自分だけ、深夜まで残っている": "heart", "後輩が本番で大きなミスをした": "cowork", "画面共有で、デスクトップが丸見えになった": "heart", "ペアプロの相手が、Vimしか使わない": "cowork", "本番環境でだけ起きるバグがある": "alert", "ドキュメントを書く時間がない": "heart", "年収は上がるが、やりたくない仕事の打診": "lead", "気になる新技術の勉強会が、子どもの運動会と重なった": "heart"});
+Object.assign(EVW,{'社長あての愚痴を、社長本人に送ってしまった':'heart','顧客から「これ、バグですよね？」と言われた':'client','採用面接の面接官を頼まれた':'hr','社内ハッカソンに出ないかと誘われた':'cowork',
+ '新人が「AIで全部書きました」とPRを出してきた':'cowork','障害報告書を書くことになった':'lead','技術的負債を返したい':'heart','「来月から全員出社です」とお知らせが来た':'hr','オフィスのコーヒーマシンが壊れた':'cowork',
+ 'サービスのドメインの更新期限が、今日までだった':'alert','海外のエンジニアから、プルリクエストが届いた':'news','Excel方眼紙の設計書が届いた':'client','飲み会で社長がカラオケを熱唱している':'boss',
+ '自分の書いたコードがSNSで晒されていた':'heart','怪しいアクセスが急増している':'alert','週末に作ったアプリが、ランキング1位になった':'heart','取引先から「ITでなんとかして」と言われた':'client',
+ 'エレベーターで、CTOと二人きりになった':'heart','大雪で電車が止まった':'news','健康診断でひっかかった':'heart','ステージングのつもりが、本番環境だった':'heart','エイプリルフール企画を任された':'pdm',
+ '会議で「それ、AIに聞けばよくない？」と言われた':'boss','テスト前日なのに、ゲームを改造したくなった':'heart','修学旅行の班行動ルートを最適化したい':'friend','クラスのグループチャットが荒れている':'friend',
+ '文化祭のWebサイト担当になった':'friend','録画サーバーを自作したい':'heart','高校生ハッカソンに誘われた':'friend','研究室の先輩のコードが読めない':'heart','バイト先のシフト表をアプリにしたい':'heart','就活イベントで、社員さんに囲まれた':'agent'});
+const REACT={boss:['🔥','😱','🙏'],alert:['👀','🚨'],pdm:['😇','👀'],client:['🎨','😇'],user:['😭','🙏'],duck:['🦆'],lead:['🔥','💪'],hunter:['👀'],conf:['🎤']};
+
+/* ============ 成長 ============ */
+function growYear(env,mul){
+ mul=mul||1;const age=G.age;
+ for(const k of AB){
+  const soft=!!SOFT[k];
+  let target=G.pot[k]*fA(age);
+  if(soft&&age>32)target*=Math.min(1.06,1+(age-32)*.005);
+  const foc=G.focus.includes(k);
+  let rate=.22+(foc?.26*mul:0)+(env[k]||0);
+  if(G.mental<30)rate*=.6;
+  let g=(target-G.ab[k])*rate;
+  if(g<0)g*=.35;else g+=(foc?.6:0);
+  g+=gauss()*.6;
+  G.ab[k]=clamp(G.ab[k]+g,1,99);
+  if(env[k]>0&&age<40)G.pot[k]=Math.min(99,G.pot[k]+env[k]*(age<25?2.6:1.2));
+ }
+}
+
+/* ============ 誕生 ============ */
+function drawTrait(ex){
+ let tot=0;for(const k in RW)tot+=RW[k];let x=Math.random()*tot,r='N';
+ for(const k in RW){x-=RW[k];if(x<0){r=k;break;}}
+ let c=TRAITS.filter(t=>t.r===r&&!ex.includes(t.n));if(!c.length)c=TRAITS.filter(t=>!ex.includes(t.n));return pick(c);
+}
+const EGGS={'バグ太郎':{P:50,tr:'バグを呼ぶ体質',ab:{SEC:-6},msg:'生まれた瞬間、分娩室の機械が一斉にエラーを吐いた。'},
+ 'ハッカー':{tr:'天性のハッカー',ab:{SEC:8},msg:'ベビーベッドの鍵を、3秒で開けた。'},
+ '神':{P:90,tr:'百年に一人の逸材',msg:'……後光が差している。'},
+ 'フルスタック':{tr:'フルスタックの化身',msg:'泣き声がフロントからバックエンドまで響きわたる。'}};
+function newGame(name){
+ const egg=EGGS[name.replace(/\s/g,'')];
+ const P=egg&&egg.P?egg.P:clamp(64+gauss()*7,48,88);
+ const fam=pick(FAMILY);
+ G={name,seed:hash(name+Date.now())+1,year:BIRTH_YEAR,age:0,P:Math.round(P),pot:{},ab:{},traits:[],trR:{},fam:fam.n,pc:!!fam.pc,mental:70,fame:0,study:0,
+  flags:{},awards:[],hist:[],school:null,edu:'',co:null,role:null,level:0,track:null,focus:[],assets:0,earn:0,peak:0,peakLv:0,prs:0,rels:0,streak:'',jobs:[],skills:[],next:null};
+ const boost={};AB.forEach(k=>boost[k]=0);
+ const nTr=Math.random()<.35?3:2;
+ const tl=[];
+ if(egg&&egg.tr){const t=TRAITS.find(x=>x.n===egg.tr)||{n:egg.tr,r:'N',ab:{}};tl.push(t);}
+ while(tl.length<nTr)tl.push(drawTrait(tl.map(t=>t.n)));
+ tl.forEach(t=>{G.traits.push(t.n);G.trR[t.n]=t.r;for(const k in t.ab)boost[k]+=t.ab[k];});
+ if(egg&&egg.ab)for(const k in egg.ab)boost[k]+=egg.ab[k];
+ for(const k in fam.ab)boost[k]+=fam.ab[k]*.8;
+ AB.forEach(k=>{G.pot[k]=clamp(P+gauss()*6+boost[k]*1.3,30,99);G.ab[k]=G.pot[k]*.05;});
+ G.peak=ovr();G.egg=egg?egg.msg:null;
+}
+function birthShow(){
+ const ssr=G.traits.some(t=>G.trR[t]==='SSR');
+ const msg=G.egg||(ssr?'この子の素質は、何かが違う気がする。':G.P>=75?'澄んだ目で、じっと何かを見つめている。':pick(['元気な産声が響いた。','すやすやと眠っている。','小さな手で、何かをつかもうとしている。']));
+ choose({bar:'誕生',kick:BIRTH_YEAR+'年',title:`${G.name}、誕生！`,sub:`家庭環境：<b>${esc(G.fam)}</b>　${esc(FAMILY.find(f=>f.n===G.fam).d)}<br>${esc(msg)}`,
+  opts:[{t:'すくすく育つ（12歳へ）',d:'小学校の6年間は、ダイジェストで進みます。',on:childhood}]});
+ const t=document.querySelector('#ch-top .chips');if(t)t.classList.add('flash');
+}
+function childhood(){
+ G.age=6;G.year=BIRTH_YEAR+6;AB.forEach(k=>G.ab[k]=G.pot[k]*.12);G.school='小学校';
+ const picked=[],aw=[];
+ ['elem1','elem2'].forEach(id=>{
+  const S=STAGES[id];const o=pick(S.opts.filter(x=>!x.need||G.pc));picked.push(o);
+  G.env=o.env;G.mul=o.mul||1;if(o.m)G.mental=clamp(G.mental+o.m,0,100);if(o.st)G.study+=o.st;if(o.fl)G.flags[o.fl]=1;
+  if(o.t.includes('ロボット'))G.pc=true;
+  G.focus=Object.keys(o.env).sort((a,b)=>o.env[b]-o.env[a]).slice(0,2);if(G.focus.length<2)G.focus=AB.slice().sort(()=>Math.random()-.5).slice(0,2);
+  G.hist.push({y:G.year,t:S.kick+'：'+o.t});
+  for(let i=0;i<S.yrs;i++){G.age++;G.year++;growYear(G.env,G.mul);G.mental=clamp(G.mental+4,0,95);const out=[];youthAwards(out);out.forEach(x=>aw.push(x.t));}
+ });
+ G.focus=[];G.peak=Math.max(G.peak,ovr());
+ const sn=schName();G.school='中学校';
+ choose({bar:'おかあさん',kick:`${BIRTH_YEAR+6}〜${G.year}年｜${sn}の6年間`,title:`${G.name}、もう中学生なのね`,
+  sub:`低学年のころは<b>${esc(picked[0].t)}</b>、高学年になると<b>${esc(picked[1].t)}</b>。あっという間の6年間だった。${aw.length?'<br>'+aw.map(t=>`<b>${esc(t)}</b>`).join('<br>'):''}`,
+  opts:[{t:'中学校へ進む',on:()=>step('jhs')}]});
+}
+
+/* ============ 学生時代 ============ */
+const AWY=[
+ {n:'全国キッズプログラミング杯 入賞',a:[9,15],k:['CODE','UX'],m:6,f:3},
+ {n:'アルゴリズム甲子園 本選出場',a:[13,18],k:['CODE','ARCH','DATA'],m:8,f:5,s:2},
+ {n:'国際アルゴリズム五輪 金メダル',a:[15,18],k:['CODE','ARCH','DATA'],m:17,f:25,s:4,p:.3},
+ {n:'ハッカー虎の穴合宿を修了',a:[15,22],k:['SEC','INFRA'],m:8,f:4},
+ {n:'自作アプリが10万ダウンロード',a:[13,22],k:['CODE','UX','BIZ'],m:8,f:6},
+ {n:'学生ハッカソン優勝',a:[18,23],k:['CODE','UX','COMM'],m:7,f:4},
+ {n:'学会で論文発表',a:[20,24],k:['DATA','ARCH'],m:5,f:4,fl:'lab'},
+ {n:'わかば天才発掘プロジェクトに採択',a:[16,24],k:['CODE','ARCH','UX'],m:12,f:10},
+ {n:'高専ロボット大会 全国出場',a:[15,20],k:['INFRA','CODE','DATA'],m:5,f:5,fl:'kosen'}];
+function youthAwards(out){
+ AWY.forEach(a=>{
+  if(G.age<a.a[0]||G.age>a.a[1]||G.awards.some(x=>x.n===a.n))return;
+  if(a.fl&&!G.flags[a.fl])return;
+  if(av(a.k)<exp()+a.m)return;
+  if(Math.random()<(a.p||.35)){G.awards.push({n:a.n,y:G.year,age:G.age});G.fame+=a.f;G.study+=a.s||0;out.push({t:`🏆 ${a.n}！`,c:'gold'});}
+ });
+}
+const STAGES={
+ elem1:{age:6,yrs:3,kick:'小学校 低学年',title:'放課後、なにして遊ぶ？',opts:[
+  {t:'外で遊びまわる',d:'友達と日が暮れるまで。コミュ力とメンタルが育つ',env:{COMM:.1,BIZ:.03},m:10},
+  {t:'ゲームに夢中',d:'UI/UXの感覚と、ゲームを作りたい気持ちが育つ',env:{UX:.1,CODE:.04}},
+  {t:'プログラミング教室に通う',d:'ブロックを組んでキャラを動かす。実装と設計の土台に',env:{CODE:.12,ARCH:.05}},
+  {t:'図鑑と本の虫',d:'知識が増え、設計やデータの力に。勉強も得意に',env:{ARCH:.06,DATA:.07,BIZ:.02},st:2}],next:'elem2'},
+ elem2:{age:9,yrs:3,kick:'小学校 高学年',title:'高学年になったら？',opts:[
+  {t:'自作ゲームを作る',d:'作ったゲームをクラスで遊んでもらう',env:{CODE:.1,UX:.07},need:'pc',nd:'家にパソコンがないと難しい'},
+  {t:'ロボット教室に通う',d:'センサーとモーターでロボットを動かす',env:{INFRA:.09,DATA:.05,CODE:.04}},
+  {t:'チームスポーツに打ち込む',d:'仲間と勝つ喜びを知る。体力とコミュ力が伸びる',env:{COMM:.1,BIZ:.03},m:12},
+  {t:'中学受験の塾に通う',d:'勉強の力がつく。進学に有利',env:{DATA:.05,ARCH:.05},st:5,m:-6}],next:'jhs'},
+ jhs:{age:12,yrs:3,kick:'中学校',title:'部活はどうする？',opts:[
+  {t:'パソコン部',d:'先輩からプログラミングを教わる',env:{CODE:.1,INFRA:.05,SEC:.03}},
+  {t:'運動部',d:'上下関係と根性。メンタルが鍛えられる',env:{COMM:.08,BIZ:.02},m:12},
+  {t:'生徒会',d:'行事を回し、人を動かす',env:{COMM:.08,BIZ:.07},st:2},
+  {t:'帰宅部で独学',d:'時間は全部自分のもの。重点スキルがよく伸びる',env:{},mul:1.5,m:-4}],next:'hs'},
+ univ1:{age:18,yrs:2,kick:'大学 1〜2年',title:'大学生活の軸は？',opts:[
+  {t:'授業とレポートに真面目に',d:'基礎をしっかり。設計とデータの力に',env:{ARCH:.07,DATA:.07},st:3},
+  {t:'サークルとバイト',d:'人脈と社会経験。コミュ力とビジネス感覚',env:{COMM:.1,BIZ:.06},m:10},
+  {t:'個人開発',d:'作りたいものを作りまくる',env:{CODE:.1,UX:.06}},
+  {t:'競技プログラミング',d:'アルゴリズムを極める',env:{CODE:.1,ARCH:.07,DATA:.03}}],next:'univ2'},
+ univ2:{age:20,yrs:2,kick:'大学 3〜4年',title:'後半の2年、何に賭ける？',opts:[
+  {t:'長期インターン',d:'実務を経験。就活でかなり有利',env:{CODE:.07,COMM:.05,BIZ:.04},fl:'intern'},
+  {t:'研究室で研究',d:'データ/AIや設計が伸びる。大学院への道も',env:{DATA:.1,ARCH:.06},fl:'lab',st:3},
+  {t:'ハッカソン荒らし',d:'週末ごとに作って発表',env:{CODE:.07,UX:.06,COMM:.04}},
+  {t:'学生起業',d:'ビジネスの力が大きく伸びる。うまくいけば……',env:{BIZ:.12,COMM:.06},fl:'sstart'}],next:'univEnd'}
+};
+const YEV={
+ elem:[
+  {t:'家のパソコン、分解してみたい',o:[{t:'こっそり分解する',d:'インフラの素質が目覚めるかも',on:()=>{bump('INFRA',3);if(Math.random()<.5){G.mental-=6;return ['元に戻せず、親にこっぴどく叱られた。でも中身はよくわかった。','bad'];}return ['元通りに組み立てられた！ 中身の仕組みに興奮した。','good'];}},{t:'がまんする',on:()=>['大人になってから分解しよう。',null]}]},
+  {t:'ゲームは1日何時間？',o:[{t:'好きなだけ',on:()=>{bump('UX',2);G.mental+=5;return ['ゲームの「気持ちいい」の正体を考えるようになった。','good'];}},{t:'1時間ルールを守る',on:()=>{bump('BIZ',1);bump('ARCH',1);G.study+=1;return ['時間をやりくりするのが上手になった。','good'];}}]},
+  {t:'友達がゲーム内でつくった回路を見せてくれた',o:[{t:'真似して作る',on:()=>{bump('CODE',2);bump('ARCH',1);return ['論理回路のしくみを、遊びながら覚えた。','good'];}},{t:'外で遊ぼうと誘う',on:()=>{bump('COMM',2);return ['公園で日が暮れるまで遊んだ。','good'];}}]}],
+ jhs:[
+  {t:'文化祭でゲームを展示しないかと誘われた',o:[{t:'作る',on:()=>{if(Math.random()<chk(['CODE','UX'],exp())){G.fame+=2;bump('COMM',2);bump('UX',2);return ['行列ができる人気展示に！','good'];}G.mental-=6;bump('CODE',1);return ['当日バグで動かず、悔しい思いをした。','bad'];}},{t:'見て楽しむ側にまわる',on:()=>{bump('COMM',1);return ['友達の展示を手伝った。',null];}}]},
+  {t:'ネットでプログラミング仲間ができた',o:[{t:'勉強会に行ってみる',on:()=>{bump('COMM',2);bump('CODE',2);return ['大人に混じってLTをした。世界が広がった。','good'];}},{t:'ひとりで黙々と',on:()=>{bump('CODE',2);return ['ひとりで3つアプリを作った。',null];}}]},
+  {t:'テスト前日なのに、ゲームを改造したくなった',o:[{t:'改造する',on:()=>{bump('CODE',2);G.study-=1;return ['キャラが空を飛んだ。テストは赤点だった。','bad'];}},{t:'勉強する',on:()=>{G.study+=2;return ['いい点が取れた。改造は夏休みにやる。','good'];}}]},
+  {t:'修学旅行の班行動ルートを最適化したい',o:[{t:'最短経路を計算する',on:()=>{bump('DATA',2);bump('ARCH',1);return ['完璧なルートで、全部の名所を回れた。先生に驚かれた。','good'];}},{t:'みんなの行きたい所を聞く',on:()=>{bump('COMM',2);return ['ルートはぐちゃぐちゃ。でも一番楽しかった。','good'];}}]},
+  {t:'クラスのグループチャットが荒れている',o:[{t:'仲裁に入る',on:()=>{if(Math.random()<chk(['COMM'],exp())){bump('COMM',3);return ['みんな落ち着いた。学級委員に推薦された。','good'];}G.mental-=6;return ['巻き込まれた……。','bad'];}},{t:'通知を切る',on:()=>{G.mental+=3;return ['静かになった。',null];}}]},
+  {t:'夜ふかししてコードを書きたい',o:[{t:'朝までやる',on:()=>{bump('CODE',3);G.mental-=10;return ['授業中に爆睡した。でも動いた！','bad'];}},{t:'ちゃんと寝る',on:()=>{G.mental+=5;return ['規則正しい生活は最強のバフ。','good'];}}]}],
+ hs:[
+  {t:'文化祭のWebサイト担当になった',o:[{t:'こだわって作る',on:()=>{if(Math.random()<chk(['UX','CODE'],exp())){bump('UX',3);G.fame+=1;return ['他校からも見に来る人がいた。','good'];}G.mental-=4;return ['当日、アクセス集中で落ちた。','bad'];}},{t:'テンプレートで手早く',on:()=>{bump('BIZ',1);return ['無難に完成。空いた時間で模擬店を手伝った。',null];}}]},
+  {t:'録画サーバーを自作したい',b:'深夜アニメを全部録りたい。',o:[{t:'自作する',on:()=>{bump('INFRA',3);return ['ラズパイとHDDで完成。家族全員が使い始めた。','good'];}},{t:'早く寝る',on:()=>{G.mental+=4;return ['健康がいちばん。',null];}}]},
+  {t:'高校生ハッカソンに誘われた',o:[{t:'出る',on:()=>{if(Math.random()<chk(['CODE','UX'],exp()-2)){G.fame+=2;bump('CODE',2);return ['審査員特別賞！ 大人たちに名刺をもらった。','good'];}bump('CODE',1);return ['何もできなかった。でも悔しさがエンジンになった。',null];}},{t:'今回は見送る',on:()=>['また今度。',null]}]},
+  {t:'はじめてのアルバイト',o:[{t:'ITベンチャーでバイト',on:()=>{bump('CODE',2);bump('BIZ',2);return ['プロのコードレビューは、容赦がなかった。','good'];}},{t:'飲食店で接客',on:()=>{bump('COMM',3);bump('BIZ',1);return ['お客さんの顔色を読む力がついた。','good'];}},{t:'バイトせずに開発',on:()=>{bump('CODE',2);bump('UX',1);return ['作ったアプリをストアに出した。',null];}}]},
+  {t:'学校のシステムに脆弱性を見つけた',o:[{t:'先生にきちんと報告する',on:()=>{bump('SEC',3);bump('COMM',1);G.fame+=1;return ['感謝状をもらった。セキュリティに目覚める。','good'];}},{t:'見なかったことにする',on:()=>['……モヤモヤが残った。',null]}]},
+  {t:'進路について親と話し合う',o:[{t:'エンジニアになりたいと伝える',on:()=>{G.mental+=6;return ['「好きなことをやりなさい」と背中を押された。','good'];}},{t:'まだ決められない',on:()=>{bump('BIZ',1);return ['いろいろな仕事を調べてみた。',null];}}]}],
+ univ:[
+  {t:'研究室の先輩のコードが読めない',b:'変数名がすべて a, b, c, aa, bb……',o:[{t:'全部読み解く',on:()=>{bump('ARCH',2);G.mental-=4;return ['読み解いた。人は変数名で救われると知った。','good'];}},{t:'ゼロから書き直す',on:()=>{bump('CODE',3);return ['先輩に泣いて感謝された。','good'];}}]},
+  {t:'バイト先のシフト表をアプリにしたい',o:[{t:'作る',on:()=>{bump('CODE',2);bump('BIZ',2);return ['店長に喜ばれ、チェーン全体で使われ始めた。','good'];}},{t:'紙のままでいい',on:()=>['紙にもいいところはある。',null]}]},
+  {t:'就活イベントで、社員さんに囲まれた',o:[{t:'質問攻めにする',on:()=>{bump('COMM',2);bump('BIZ',1);return ['業界のリアルを知った。','good'];}},{t:'お菓子だけもらって帰る',on:()=>{G.mental+=3;return ['お菓子はおいしかった。',null];}}]},
+  {t:'OSSにはじめてプルリクエストを送る？',o:[{t:'送る',on:()=>{if(Math.random()<chk(['CODE'],exp()-2)){G.fame+=3;bump('CODE',2);return ['マージされた！ 世界中の人が使うコードに名前が刻まれた。','good'];}G.mental-=3;bump('CODE',1);return ['丁寧にリジェクトされた。でも学びは大きかった。','bad'];}},{t:'読むだけにする',on:()=>{bump('ARCH',1);return ['大規模なコードの読み方がわかってきた。',null];}}]},
+  {t:'書いた技術ブログが少しバズった',o:[{t:'続けて書く',on:()=>{G.fame+=3;bump('COMM',2);return ['フォロワーが一気に増えた。','good'];}},{t:'恥ずかしいので消す',on:()=>{G.mental-=2;return ['ネットは怖い。',null];}}]},
+  {t:'友達に「一緒に何か作ろう」と誘われた',o:[{t:'乗る',on:()=>{bump('BIZ',2);bump('COMM',2);return ['徹夜で作ったサービスが、少しだけ売れた。','good'];}},{t:'自分のことに集中',on:()=>{bump('CODE',2);return ['黙々と腕を磨いた。',null];}}]}]
+};
+function stageChoice(id){
+ const S=STAGES[id];
+ choose({bar:'進路',kick:S.kick+'｜'+G.year+'年',title:S.title,sub:'選んだ環境で、伸びやすいスキルが変わります。',
+  opts:S.opts.map(o=>({t:o.t,d:o.d+(o.need&&!G.pc?'（'+o.nd+'）':''),dis:o.need&&!G.pc,on:()=>{
+   G.env=o.env;G.mul=o.mul||1;if(o.m)G.mental=clamp(G.mental+o.m,0,100);if(o.st)G.study+=o.st;if(o.fl)G.flags[o.fl]=1;
+   if(id==='elem2'&&o.t.includes('ロボット'))G.pc=true;
+   G.hist.push({y:G.year,t:S.kick+'：'+o.t});
+   train(S.kick,()=>youth(S.kick,S.yrs,S.next));}}))});
+ G.next={fn:'stageChoice',a:[id]};save();
+}
+function youth(label,years,next,extra){
+ const items=[];const evKey=G.age<12?'elem':G.age<15?'jhs':G.age<18?'hs':'univ';
+ const evAt=rnd(years);
+ for(let i=0;i<years;i++){
+  items.push({run:()=>{G.age++;G.year++;growYear(G.env||{},G.mul||1);G.mental=clamp(G.mental+4,0,95);
+   const out=[{t:`${G.year}年（${G.age}歳）`,c:'yr'}];
+   const best=AB.slice().sort((a,b)=>G.ab[b]-G.ab[a])[0];
+   out.push({t:pick([`${ABJ[best]}の力がぐんぐん伸びている。`,`総合 ${Math.round(av(AB))}。`,`${pick(['夏休み','冬休み','春休み'])}は${pick(['ひたすら手を動かした','新しいことに挑戦した','友達と過ごした','本を読みあさった'])}。`])});
+   youthAwards(out);if(extra)extra(out);return out;}});
+  if(i===evAt)items.push({ev:pick(YEV[evKey])});
+ }
+ ticker({kick:label,title:label+'の日々',items,mode:'youth',done:()=>step(next)});
+}
+
+/* ============ 重点スキル ============ */
+function train(kick,done,sub){
+ $('tr-top').innerHTML=cardHTML(null);
+ $('tr-kick').textContent=kick+'｜'+G.year+'年';
+ $('tr-sub').textContent=sub||'重点的に伸ばすスキルを2つ選びます。選ばなかったスキルも少しずつは伸びます。';
+ let sel=(G.focus||[]).slice(0,2);
+ const box=$('tr-chips');
+ const draw=()=>{box.innerHTML='';AB.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip'+(sel.includes(k)?' on':'');
+  b.innerHTML=`${ABJ[k]}<small>${Math.round(G.ab[k])}</small>`;
+  b.onclick=()=>{if(sel.includes(k))sel=sel.filter(x=>x!==k);else{sel.push(k);if(sel.length>2)sel.shift();}draw();};box.appendChild(b);});
+  $('btn-train').disabled=sel.length!==2;};
+ draw();
+ $('btn-train').onclick=()=>{G.focus=sel.slice();done();};
+ show('s-train');
+}
+
+/* ============ ティッカー ============ */
+let TK=null;
+function ticker(o){
+ TK={items:o.items.slice(),done:o.done,fast:false,mode:o.mode,i:0,n:o.items.length,timer:null,Y:o.Y};
+ $('tk-bar').textContent=o.mode==='career'?(G.co?G.co.name:'進行中'):'学生時代';$('tk-kick').textContent=o.kick;$('tk-title').textContent=o.title;$('tk-log').innerHTML='';
+ $('btn-skip').style.display='';$('btn-skip').disabled=false;$('btn-skip').textContent='最後まで飛ばす';$('btn-tknext').style.display='none';
+ updSbar();show('s-tick');tkStep();
+}
+function updSbar(){
+ const b=$('tk-sbar');
+ if(TK.mode==='career'&&TK.Y){const Y=TK.Y;
+  b.innerHTML=`<div><small>年度</small><b>${G.year}</b></div><div><small>PR</small><b>${Y.prs}</b></div><div><small>リリース</small><b>${Y.rels}</b></div><div><small>メンタル</small><b style="color:${G.mental<35?'var(--ng)':'inherit'}">${Math.round(G.mental)}</b></div>`;
+ }else b.innerHTML=`<div><small>年</small><b>${G.year}</b></div><div><small>年齢</small><b>${G.age}</b></div><div><small>総合</small><b>${Math.round(av(AB))}</b></div><div><small>実績</small><b>${G.awards.length}</b></div>`;
+ $('tk-prog').style.width=(TK.n?TK.i/TK.n*100:0)+'%';
+}
+function logLine(t,c){const l=$('tk-log');l.insertAdjacentHTML('beforeend',`<div class="ev ${c||''}">${t}</div>`);l.scrollTop=l.scrollHeight;}
+function tkStep(){
+ if(!TK)return;
+ if(!TK.items.length){TK.i=TK.n;updSbar();$('btn-skip').style.display='none';$('btn-tknext').style.display='';$('btn-tknext').onclick=()=>{const d=TK.done;TK=null;d();};setTask();return;}
+ const it=TK.items.shift();TK.i++;
+ if(it.ev||it.evf){
+  if(it.evf){it.ev=it.evf();if(!it.ev){tkStep();return;}}
+  const e=it.ev;if(e.cond&&!e.cond()){tkStep();return;}
+  const p=PEOPLE[EVW[e.t]||'heart'];
+  modal({bar:p?p.n:'イベント',title:esc(e.t),html:e.b?`<p class="sub">${e.b}</p>`:'',btns:e.o.map(op=>({t:op.t,d:op.d,on:()=>{const car=TK.mode==='career'&&TK.Y;const b0=car?{mod:TK.Y.mod,m:G.mental,me:G.mentees||0,th:G.thanks||0,lf:G.life||0,as:G.assets,lv:G.level}:null;const r=op.on(TK.Y)||[];if(car){const mr=clamp(skSum('mred'),-.5,.7);if(mr&&G.mental<b0.m)G.mental=b0.m-(b0.m-G.mental)*(1-mr);if(TK.Y.mod<b0.mod&&own().some(s=>s.modred))TK.Y.mod=b0.mod-(b0.mod-TK.Y.mod)*.5;}if(r[0])logLine('▶ '+r[0],r[1]);G.mental=clamp(G.mental,0,100);if(car)effLine(e,op,b0);updSbar();setTask();tkNext();}}))});
+  return;}
+ const out=it.run()||[];if(G)G.mental=clamp(G.mental,0,100);out.forEach(x=>logLine(x.t,x.c));updSbar();setTask();tkNext(out.length?null:0);
+}
+function effLine(e,op,b){
+ const Y=TK.Y;const f=[];const sg=n=>(n>0?'+':'−')+Math.abs(Math.round(n));
+ const dm=Y.mod-b.mod;if(dm)f.push([`評価 ${sg(dm)}`,dm>0]);
+ const mm=G.mental-b.m;if(mm<0)addP('drain',-mm);if(Math.round(mm))f.push([`メンタル ${sg(mm)}`,mm>0]);
+ if(G.level!==b.lv)f.push([G.level>b.lv?'昇格':'役職ダウン',G.level>b.lv]);
+ const me=(G.mentees||0)-b.me;if(me)f.push([`育てた後輩 ${sg(me)}`,me>0]);
+ const th=(G.thanks||0)-b.th;if(th)f.push([`感謝 ${sg(th)}`,th>0]);
+ const lf=(G.life||0)-b.lf;if(lf)f.push([`プライベート ${sg(lf)}`,lf>0]);
+ const as=G.assets-b.as;if(Math.abs(as)>=10)f.push([`お金 ${sg(as)}万`,as>0]);
+ if(f.length)logLine(f.map(x=>`<span class="${x[1]?'p':'m'}">${x[0]}</span>`).join(''),'eff',1);
+ (Y.ch=Y.ch||[]).push({t:e.t,c:op.t,mod:dm});
+}
+function tkNext(ms){if(!TK)return;clearTimeout(TK.timer);TK.timer=setTimeout(tkStep,TK.fast?0:ms!=null?ms:(TK.mode==='career'?170:420));}
+$('btn-skip').onclick=()=>{if(TK){TK.fast=true;$('btn-skip').disabled=true;$('btn-skip').textContent='飛ばしています……';tkNext(0);}};
+
+/* ============ 進路の分岐 ============ */
+function step(id){
+ G.next={fn:'step',a:[id]};save();
+ if(STAGES[id]){if(id==='jhs')G.school='中学校';if(id==='univ1'&&!G.school.includes('大'))G.school='大学';stageChoice(id);return;}
+ ({hs:hsChoice,post18:post18,kosenEnd:kosenEnd,univEnd:univEnd,gradEnd:()=>jobHunt('grad'),senmonEnd:()=>jobHunt('senmon')})[id]();
+}
+function hsChoice(){
+ const e=exp();const acad=av(['ARCH','DATA','BIZ','COMM'])+G.study;const tech=av(['CODE','INFRA','DATA'])+G.study*.4;
+ const go=(name,env,yrs,next,fl,edu)=>{G.school=name;G.env=env;G.mul=name.includes('通信')?1.5:1;if(fl)G.flags[fl]=1;G.eduKey=edu;G.hist.push({y:G.year,t:schName()+'に進学'});
+  train(name,()=>youth(name,yrs,next));};
+ choose({bar:'進路',kick:'高校受験｜'+G.year+'年',title:'どの高校に進む？',sub:'受験には不合格もあります。不合格のときは普通高校に進みます。',opts:[
+  {t:'進学校',d:'勉強漬けの3年間。難関大学に入りやすい',on:()=>judge('進学校の入試',sig((acad-e-4)/3),()=>{G.study+=5;go('進学校',{ARCH:.05,DATA:.07,BIZ:.02},3,'post18','prep');},()=>go('普通高校',{COMM:.05},3,'post18'))},
+  {t:'高専 情報工学科',d:'15歳から5年間、技術漬け。実務に強い。ロボット大会も',on:()=>judge('高専の入試',sig((tech-e-2)/3),()=>go('高専',{CODE:.1,INFRA:.09,ARCH:.04,DATA:.03},5,'kosenEnd','kosen','kosen'),()=>go('普通高校',{COMM:.05},3,'post18'))},
+  {t:'工業高校 情報科',d:'資格と実習。高卒就職にも強い',on:()=>go('工業高校',{INFRA:.08,CODE:.06,SEC:.03},3,'post18','kogyo')},
+  {t:'普通高校',d:'部活も行事も青春も',on:()=>go('普通高校',{COMM:.07,BIZ:.03},3,'post18')},
+  {t:'通信制高校で独学',d:'時間を自由に使える。重点スキルが大きく伸びるが、人付き合いは減る',on:()=>go('通信制高校',{COMM:-.04},3,'post18')}]});
+}
+function post18(){
+ const e=exp();const acad=av(['ARCH','DATA','BIZ','COMM'])+G.study;
+ const big=G.ab.BIZ>e+10&&ovr()>e+6;
+ choose({bar:'進路',kick:'高校卒業｜'+G.year+'年',title:'高校を卒業したら？',sub:'大学受験には不合格もあります。不合格のときは中堅大学に進みます。',opts:[
+  {t:'難関大学の情報系',d:'受かれば就活で一目置かれる',on:()=>judge('難関大学の入試',sig((acad-e-7)/3),()=>{G.school='難関大学';G.eduKey='top';G.hist.push({y:G.year,t:'難関大学に合格'});step('univ1');},()=>{G.school='中堅大学';G.eduKey='univ';G.hist.push({y:G.year,t:'中堅大学に進学'});step('univ1');})},
+  {t:'中堅大学の情報系',d:'のびのび4年間',on:()=>{G.school='中堅大学';G.eduKey='univ';G.hist.push({y:G.year,t:'中堅大学に進学'});step('univ1');}},
+  {t:'IT専門学校（2年）',d:'実装スキルを集中的に。早く働ける',on:()=>{G.school='専門学校';G.eduKey='senmon';G.env={CODE:.1,UX:.05,INFRA:.04};G.mul=1.1;G.hist.push({y:G.year,t:'専門学校に進学'});train('専門学校',()=>youth('専門学校',2,'senmonEnd'));}},
+  {t:'高卒で就職',d:'4年早く現場へ。実力しだい',on:()=>{G.eduKey=G.flags.kogyo?'kogyo':'hs';jobHunt('hs');}},
+  {t:'いきなり起業する',d:big?'ビジネスの才能を信じて':'ビジネス力がもっと高くないと選べない',dis:!big,on:()=>{G.eduKey='hs';found(true);}}]});
+}
+function kosenEnd(){
+ const e=exp();const acad=av(['ARCH','DATA','CODE'])+G.study*.6;
+ choose({bar:'進路',kick:'高専卒業｜'+G.year+'年',title:'高専を卒業したら？',sub:'高専卒は大手メーカーやSIerに人気です。',opts:[
+  {t:'就職する',d:'20歳で即戦力として',on:()=>{G.eduKey='kosen';jobHunt('kosen');}},
+  {t:'難関大学の3年に編入',d:'編入試験に受かれば、大学の後半2年へ',on:()=>judge('編入試験',sig((acad-e-3)/3),()=>{G.school='難関大学';G.eduKey='top';G.hist.push({y:G.year,t:'難関大学に編入'});step('univ2');},()=>{G.eduKey='kosen';modal({title:'編入ならず',html:'<p>気持ちを切り替えて、就職活動へ。</p>',btns:[{t:'就活へ',cta:1,on:()=>jobHunt('kosen')}]});})}]});
+}
+function univEnd(){
+ const e=exp();const acad=av(['ARCH','DATA'])+G.study;
+ const opts=[{t:'就職活動をする',d:G.flags.intern?'インターン経験があるので有利':'新卒カードを切る',on:()=>jobHunt('univ')},
+  {t:'大学院に進む（2年）',d:G.flags.lab?'研究をもっと深める。データ/AIが大きく伸びる':'研究室に入っていないと難しい',dis:!G.flags.lab,on:()=>judge('大学院入試',sig((acad-e+2)/3),()=>{G.school='大学院';G.eduKey=G.eduKey==='top'?'topgrad':'grad';G.env={DATA:.12,ARCH:.07,COMM:.02};G.mul=1.1;G.hist.push({y:G.year,t:'大学院に進学'});train('大学院',()=>youth('大学院',2,'gradEnd'));},()=>jobHunt('univ'))},
+  {t:'新卒で起業する',d:G.flags.sstart?'学生起業の経験を活かして':'ビジネス力しだいで茨の道',on:()=>found(true)}];
+ choose({bar:'進路',kick:'大学卒業｜'+G.year+'年',title:'卒業後の道は？',sub:'',opts});
+}
+
+/* ============ 就職・転職 ============ */
+const EDUB={hs:0,kogyo:1,senmon:2,kosen:5,univ:3,top:8,grad:6,topgrad:11};
+const EDUN={hs:'高卒',kogyo:'工業高校卒',senmon:'専門卒',kosen:'高専卒',univ:'大卒',top:'難関大卒',grad:'院卒',topgrad:'難関大院卒'};
+function mkCo(tier){const t=TIER[tier];return {name:pick(t.names),tier,core:t.core+Math.round(gauss()*1.5)};}
+function salaryOf(c,level,ev,o){if(c.tier==='F'||c.tier==='X')return 0;return Math.round(BASE[level]*TIER[c.tier].pay*(1+((o||ovr())-70)*.012)*EVM[ev||'B']/10)*10;}
+function jobHunt(kind){
+ G.next={fn:'jobHunt',a:[kind]};save();
+ const best=Math.max(...Object.keys(ROLES).map(ovrAt));
+ const sc=best+(EDUB[G.eduKey]||0)+Math.min(10,G.fame*.15)+(G.flags.intern?4:0);
+ const offers=[];
+ ['S','A','A','B','B','C','C','SU','D'].forEach(t=>{const c=mkCo(t);if(offers.some(x=>x.name===c.name))return;
+  if(Math.random()<sig((sc-(c.core-14))/3)||t==='D')offers.push(c);});
+ offers.sort((a,b)=>b.core-a.core);
+ const role=bestRole();
+ choose({bar:'就職活動',kick:(EDUN[G.eduKey]||'')+'｜'+G.age+'歳｜'+G.year+'年',title:offers.length>1?`内定が${offers.length}社から届いた！`:'内定は1社だけだった',
+  sub:'会社のレベルが高いほど年収も成長も大きいけれど、求められる水準も高くなります。',
+  opts:offers.map(c=>({tag:c.tier,tagL:TIER[c.tier].lab,t:c.name,d:`想定年収 ${man(salaryOf(c,0,'B',ovrAt(role)))}${c.tier==='SU'?'｜ストックオプションあり':''}${c.tier==='S'?'｜英語必須・成果主義':''}`,on:()=>chooseRole(c,true)}))});
+ G.next={fn:'jobHunt',a:[kind]};
+}
+function chooseRole(c,first){
+ const rs=Object.keys(ROLES).sort((a,b)=>ovrAt(b)-ovrAt(a));
+ choose({bar:'職種',kick:c.name,title:'どの職種で働く？',sub:'スキルの組み合わせで、職種ごとの実力が変わります。',radar:true,
+  opts:rs.map(r=>({t:ROLES[r].n,d:`実力 ${Math.round(ovrAt(r))}｜重視：${Object.entries(ROLES[r].w).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>ABJ[x[0]]).join('・')}`,on:()=>{
+   G.role=r;if(first){joinCo(c,0);train(c.name+'に入社',()=>careerTurn(),'仕事で使うスキルは自然に伸びます。重点スキルはそれとは別に伸ばしたいものを。');}else careerTurn();}}))});
+}
+function joinCo(c,level){
+ G.co=c;G.level=level;G.streak='';G.lvY=0;G.boss=gauss()*2.5;G.school=null;
+ if(c.tier==='SU')G.co.so=Math.round(50+rnd(150));
+ G.jobs.push({y:G.year,age:G.age,n:c.name,tier:c.tier});G.hist.push({y:G.year,t:`${c.name}に入社（${TIER[c.tier].lab}）`});
+}
+function marketScore(){return ovr()+G.level*1.6+Math.min(8,G.fame*.05)+(G.flags.hunt?3:0)-(G.age>50?(G.age-50)*.6:0);}
+function changeJob(forced){
+ const sc=marketScore();const offers=[];
+ shuffle(['S','A','A','B','B','C','C','SU','SU','D']).forEach(t=>{if(offers.length>=4)return;const c=mkCo(t);if(G.co&&c.name===G.co.name)return;if(offers.some(x=>x.name===c.name))return;
+  const ch=sig((sc-c.core+1)/2.5);if(Math.random()<ch){const lv=clamp(G.level+(sc-c.core>=7?1:sc-c.core<-2?-1:0),1,Math.min(TIER[t].cap,5,Math.max(G.level,lvByAge(G.age))));c.lv=lv;offers.push(c);}});
+ if(forced&&!offers.length){const c=mkCo('D');c.lv=clamp(G.level-1,1,4);offers.push(c);}
+ G.flags.hunt=0;
+ const opts=offers.map(c=>({tag:c.tier,tagL:TIER[c.tier].lab,t:c.name,d:`${lvName(c.lv)}｜年収 ${man(salaryOf(c,c.lv,'B'))}${c.tier==='SU'?'｜ストックオプションあり':''}`,on:()=>{
+  const r=G.role;joinCo(c,c.lv);G.role=r;modal({title:'転職決定',html:`<p><b>${esc(c.name)}</b>に${esc(lvName(c.lv))}として入社することになった。</p>`,btns:[{t:'職種はそのまま',cta:1,on:()=>careerTurn()},{t:'職種を変える',on:()=>chooseRole(c,false)}]});}}));
+ if(!forced)opts.push({t:'やっぱり今の会社に残る',d:'',on:()=>careerTurn()});
+ if(!offers.length&&!forced)opts.unshift({t:'オファーはなかった',d:'実力か実績を上げてから、もう一度。',dis:true,on:()=>{}});
+ if(forced){opts.push({t:'フリーランスになる',d:'',on:()=>goFree()});}
+ choose({bar:'転職活動',kick:G.age+'歳｜'+G.year+'年',title:offers.length?`${offers.length}社からオファーが届いた`:'オファーは届かなかった',sub:forced?'今の会社には、もういられない。':'今の役職：'+esc(titleName()),opts});
+ G.next={fn:'careerHub',a:[]};
+}
+const lvName=lv=>{const s=G.level;const t=G.track;G.level=lv;const n=titleName();G.level=s;G.track=t;return n;};
+function goFree(){G.co={name:'フリーランス',tier:'F',core:64};G.fstreak='';G.jobs.push({y:G.year,age:G.age,n:'フリーランス',tier:'F'});G.hist.push({y:G.year,t:'フリーランスとして独立'});
+ modal({title:'独立！',html:'<p>会社の看板なしで、腕一本で生きていく。案件の単価は実力と知名度しだい。</p>',btns:[{t:'始める',cta:1,on:()=>careerTurn()}]});}
+function found(young){
+ const nm=pick(['あしたのネジ','ポンコツ発明所','ねこじゃらしテック','ヨアケマエ','カラブリ','ワラシベ','ホシクズ電算','ハミダシ']);
+ G.co={name:'株式会社'+nm,tier:'X',core:60,phase:0,val:0};G.role=G.role||'PM';G.level=Math.max(G.level,3);
+ G.jobs.push({y:G.year,age:G.age,n:G.co.name,tier:'X'});G.hist.push({y:G.year,t:`${G.co.name}を創業`});G.school=null;
+ modal({title:'起業！',html:`<p><b>${esc(G.co.name)}</b>を立ち上げた。シード→シリーズA→シリーズB→IPOを目指す。失敗すれば倒産もある。</p>`,btns:[{t:'走り出す',cta:1,on:()=>train('創業',()=>careerTurn(),'創業期はビジネスとコミュ力が鍵。')}]});
+}
+
+/* ============ キャリア 1年 ============ */
+const EMP=()=>G.co&&!['F','X'].includes(G.co.tier);
+const CEV=[
+ {t:'炎上プロジェクトに放り込まれた',b:'納期は来月。仕様は未定。',cond:()=>G.co.tier!=='X',o:[
+  {t:'土日も出て立て直す',d:'成果は出るが、心がすり減る',on:Y=>{Y.mod+=3;G.mental-=18;if(Math.random()<.25){Y.aw.push('炎上案件を鎮火した英雄');return ['奇跡の立て直し。社内で伝説になった。','good'];}return ['なんとか納品。でも、ぐったり。','bad'];}},
+  {t:'スコープ削減を交渉する',d:'コミュ力とビジネス力が試される',on:Y=>{if(Math.random()<chk(['COMM','BIZ'],62)){Y.mod+=2;bump('BIZ',1);return ['交渉成功。現実的な計画で着地させた。','good'];}Y.mod-=2;G.mental-=6;return ['交渉は決裂。結局デスマーチに。','bad'];}},
+  {t:'静かに距離を置く',on:Y=>{Y.mod-=2;G.mental+=4;return ['自分の心は守れた。評価は少し下がった。',null];}}]},
+ {t:'深夜2時、本番障害のアラート',b:'サービスが落ちている。',o:[
+  {t:'自分で原因を突き止める',d:'インフラと実装の力が試される',on:Y=>{if(Math.random()<chk(['INFRA','CODE'],G.co.tier==='F'?60:T().core-6)){Y.mod+=2;G.fame+=2;bump('INFRA',2);Y.inc+=1;return ['30分で復旧！ ポストモーテムで称賛された。','good'];}Y.mod-=2;G.mental-=10;return ['朝まで格闘したが、解決は別の人だった。','bad'];}},
+  {t:'詳しい人を起こす',on:Y=>{bump('COMM',1);return ['エスカレーションも立派な判断。',null];}}]},
+ {t:'新しい技術の採用を検討している',o:[
+  {t:'最新技術を推す',d:'設計力が試される',on:Y=>{if(Math.random()<chk(['ARCH','CODE'],66)){Y.mod+=2;bump('ARCH',2);return ['採用は大成功。開発速度が倍になった。','good'];}Y.mod-=3;return ['ハマりどころだらけで、プロジェクトが遅延した。','bad'];}},
+  {t:'枯れた技術で堅実に',on:Y=>{Y.mod+=1;return ['安定稼働。地味だが評価された。',null];}}]},
+ {t:'AIの新モデルが業界を揺らしている',o:[
+  {t:'AIを使い倒す',on:Y=>{Y.mod+=2;bump('DATA',1);return ['生産性が爆上がりした。','good'];}},
+  {t:'仕組みから学ぶ',on:Y=>{bump('DATA',3);G.pot.DATA=Math.min(99,G.pot.DATA+2);Y.mod-=1;return ['論文を読みあさり、AIの中身がわかるようになった。','good'];}},
+  {t:'様子を見る',on:()=>['しばらく静観することにした。',null]}]},
+ {t:'上司が交代した',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F',o:[
+  {t:'1on1で腹を割って話す',on:()=>{if(Math.random()<chk(['COMM'],60)){G.boss=Math.abs(G.boss)+1.5;return ['信頼関係ができた。','good'];}G.boss=-Math.abs(G.boss)-1;return ['どうも噛み合わない……。','bad'];}},
+  {t:'成果で黙らせる',on:()=>{G.boss=gauss()*2.5;return [G.boss>0?'新しい上司は成果を見てくれる人だった。':'新しい上司とは相性が悪そうだ。',G.boss>0?'good':'bad'];}}]},
+ {t:'カンファレンスでの登壇を頼まれた',cond:()=>G.fame>=5||G.level>=2,o:[
+  {t:'引き受ける',on:()=>{if(Math.random()<chk(['COMM'],58)){G.fame+=4;bump('COMM',2);return ['登壇資料がバズった！','good'];}G.mental-=5;return ['緊張で頭が真っ白に……。','bad'];}},
+  {t:'断る',on:()=>['今は本業に集中。',null]}]},
+ {t:'副業しないかと誘われた',cond:()=>G.co.tier!=='X',o:[
+  {t:'受ける',d:'お金とビジネス力。ただし疲れる',on:Y=>{addP('life',-1);Y.side+=80+rnd(120);G.mental-=8;bump('BIZ',2);return ['週末に副業。いい収入になった。','good'];}},
+  {t:'本業に集中',on:Y=>{Y.mod+=1;return ['本業の評価が少し上がった。',null];}}]},
+ {t:'新人の教育係を任された',cond:()=>G.level>=2&&G.co.tier!=='F',o:[
+  {t:'熱心に育てる',on:Y=>{addP('mentees',2);bump('COMM',2);Y.mod+=G.track==='mgmt'?2:0;return ['後輩が一人前に育った。','good'];}},
+  {t:'自分の仕事を優先',on:Y=>{Y.mod+=1;return ['自分の成果は守った。',null];}}]},
+ {t:'海外拠点への赴任を打診された',cond:()=>['S','A','B'].includes(G.co.tier)&&G.age<45,o:[
+  {t:'行く',on:Y=>{bump('COMM',2);bump('BIZ',2);G.fame+=3;G.mental-=4;return ['英語で議論する日々。視野が一気に広がった。','good'];}},
+  {t:'断る',on:()=>['日本で腰を据えることにした。',null]}]},
+ {t:'ヘッドハンターから連絡が来た',cond:()=>ovr()>=70,o:[
+  {t:'話を聞いてみる',on:()=>{G.flags.hunt=1;return ['年度末の転職市場で有利になりそうだ。','good'];}},
+  {t:'興味がない',on:()=>['今の職場に満足している。',null]}]},
+ {t:'異動の打診があった',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F',o:[
+  {t:'受ける（職種を変える）',on:()=>{const cand=Object.keys(ROLES).filter(r=>r!==G.role).sort((a,b)=>ovrAt(b)-ovrAt(a));const r=cand[0];G.role=r;return [`${ROLES[r].n}に異動した。`,'good'];}},
+  {t:'断る',on:()=>['今の職種を極める。',null]}]},
+ {t:'なぜか動くコードが生まれた',b:'深夜3時のテンションで書いたコードが、完璧に動いた。誰も、自分でさえも、理由がわからない。',o:[
+  {t:'そのままリリースする',d:'動いているものは触らない',on:Y=>{Y.mod+=4;if(Math.random()<.35){Y.aw.push('なぜか動くコードの伝説');return ['「神の一手」と絶賛され、評価が爆上がり。ただし誰も触れない聖域になった。','gold'];}return ['性能が3倍になったと大絶賛された。理由は今も謎のまま。','good'];}},
+  {t:'理由がわかるまで調べる',on:Y=>{bump('CODE',2);bump('ARCH',1);if(Math.random()<.4){Y.mod-=1;return ['三日三晩調べた結果、バグとバグが打ち消しあっていた。直したら動かなくなった。','bad'];}return ['仕組みを解き明かし、社内勉強会のネタにした。','good'];}}]},
+ {t:'PdMから「思ってたのと違う」と言われた',b:'……仕様書には、ちゃんとそう書いてある。',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F'&&G.role!=='PM',o:[
+  {t:'仕様書の該当行を静かに指差す',d:'コミュ力が試される',on:Y=>{if(Math.random()<chk(['COMM'],60)){Y.mod+=1;return ['「……あ、書いてますね」と穏便に着地した。','good'];}G.boss-=1;return ['会議室の空気が凍った。','bad'];}},
+  {t:'黙って作り直す',on:Y=>{Y.mod+=1;G.mental-=8;return ['2週間かけて作り直した。翌週、元に戻すことになった。','bad'];}},
+  {t:'一緒に要件を詰め直す',on:Y=>{bump('COMM',2);bump('BIZ',1);return ['本当に欲しかったものが、ようやくわかった。','good'];}}]},
+ {t:'顧客から「もっとパッとした感じに」と言われた',b:'ボタンの色の話らしい。',cond:()=>G.co.tier!=='S',o:[
+  {t:'パッとした感じにする',d:'UI/UXのセンスが試される',on:Y=>{if(Math.random()<chk(['UX'],60)){Y.mod+=2;return ['「これこれ！」と大満足。何が違ったのかは誰にもわからない。','good'];}G.mental-=8;return ['「ちょっと違うんだよね」が7往復続いた。最終的に最初の案になった。','bad'];}},
+  {t:'色見本を30パターン出す',on:Y=>{bump('UX',1);G.mental-=3;Y.mod+=1;return ['「全部いいね！」と言われ、何も決まらなかった。',null];}}]},
+ {t:'社長の鶴の一声',b:'「来週のイベントで、AI新機能を発表することにしたから！」 ……まだ何も作っていない。',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F',o:[
+  {t:'全力で間に合わせる',d:'実装と設計の力が試される。心はすり減る',on:Y=>{G.mental-=15;if(Math.random()<chk(['CODE','ARCH'],70)){Y.mod+=3;Y.aw.push('社長の無茶振りを完遂');return ['奇跡的に間に合った。壇上の社長は自分の手柄のように語っていた。','gold'];}Y.mod-=3;return ['発表当日、デモ画面が固まった。会場が静まり返った。そして大炎上。','bad'];}},
+  {t:'それっぽいデモ動画で乗り切る',on:Y=>{Y.mod+=1;G.mental-=5;return ['動画はバズった。翌日から「いつ使えますか？」の問い合わせが殺到した。','bad'];}},
+  {t:'「無理です」と進言する',d:'コミュ力とビジネス力が試される',on:Y=>{if(Math.random()<chk(['COMM','BIZ'],66)){Y.mod+=1;return ['まさかの延期を勝ち取った。現場から拍手が起きた。','good'];}G.boss-=2;return ['社長室に呼ばれた。話は3時間に及んだ。','bad'];}}]},
+ {t:'金曜17時、デプロイしたい',o:[
+  {t:'やる',on:Y=>{if(Math.random()<.5){Y.mod+=1;return ['何も起きなかった。「伝説の金曜デプロイ」として語り継がれる。','good'];}G.mental-=12;return ['週末が消えた。','bad'];}},
+  {t:'月曜にする',on:Y=>{G.mental+=3;addP('life',1);Y.mod-=1;return ['週末はゆっくり休めた。リリースが遅れて、PdMは少し残念そうだった。',null];}}]},
+ {t:'本番DBでDELETE文を実行しようとしている',b:'……よく見ると、WHERE句がない。',o:[
+  {t:'Enterを押す直前で気づく',d:'注意力が試される',on:Y=>{if(Math.random()<chk(['SEC','INFRA'],55)){bump('SEC',2);return ['手が震えた。WHERE句の大切さを魂で理解した。','good'];}Y.mod-=3;G.mental-=10;G.fame+=1;return ['……バックアップから復旧した。翌朝、全社に謝罪メール。社内で永遠に語り継がれることに。','bad'];}},
+  {t:'念のためトランザクションを張る',on:()=>{bump('INFRA',1);return ['ロールバックで事なきを得た。慎重さは正義。','good'];}}]},
+ {t:'1日8時間、会議が入っている',cond:()=>G.level>=2&&G.co.tier!=='F',o:[
+  {t:'「会議をドキュメントにしよう」運動を始める',on:Y=>{if(Math.random()<chk(['COMM','BIZ'],62)){Y.mod+=2;return ['会議が半分に減った。救世主と呼ばれた。','good'];}return ['「その件、一度会議で話しましょう」と言われた。',null];}},
+  {t:'会議中にこっそりコードを書く',on:Y=>{Y.mod+=1;if(Math.random()<.35){G.boss-=1;return ['「〇〇さんはどう思います？」……何も聞いていなかった。','bad'];}return ['会議3本の間に、PRを2本出した。','good'];}}]},
+ {t:'机のアヒルに話しかけていたら、バグの原因がわかった',o:[
+  {t:'アヒルに感謝する',on:()=>{bump('CODE',1);G.mental+=5;return ['アヒルは何も言わなかった。でも、それでいい。','good'];}},
+  {t:'アヒルをチームに正式採用する',on:()=>{bump('COMM',1);G.mental+=8;return ['全員の机にアヒルが置かれた。バグの解決速度が上がった（気がする）。','good'];}}]},
+ {t:'ひどいコードの作者を調べたら、3年前の自分だった',cond:()=>G.age>=26,o:[
+  {t:'過去の自分を許す',on:()=>{G.mental+=3;return ['あの頃は、あれが精一杯だった。',null];}},
+  {t:'全部リファクタリングする',on:Y=>{bump('ARCH',2);Y.mod+=1;return ['見違えるほどきれいになった。3年後の自分に怒られませんように。','good'];}}]},
+ {t:'正月、親戚に「パソコン直して」と頼まれた',o:[
+  {t:'直す',on:()=>{bump('COMM',1);G.mental-=3;addP('thanks',1);return ['プリンターと3時間戦った。「エンジニアなのにねえ」と言われた。','bad'];}},
+  {t:'「再起動してみて」と言う',on:()=>{G.mental+=3;return ['直った。','good'];}}]},
+ {t:'「ちょっとした修正」を頼まれた',b:'見積もりは1時間。',cond:()=>G.co.tier!=='X',o:[
+  {t:'さっと引き受ける',on:Y=>{if(Math.random()<.5){G.mental-=6;return ['調べたら、3つのシステムと2つの部署にまたがっていた。3週間かかった。','bad'];}Y.mod+=1;return ['本当に1時間で終わった。奇跡。','good'];}},
+  {t:'まず影響範囲を調べる',on:Y=>{bump('ARCH',1);Y.mod+=1;return ['見積もりを3週間に修正。正しかった。','good'];}}]},
+ {t:'ユーザーから手紙が届いた',b:'「あなたたちのアプリのおかげで、毎日が少し楽になりました」',o:[
+  {t:'デスクに飾る',on:()=>{G.mental+=15;addP('thanks',3);return ['つらい日は、この手紙を読み返すことにした。','good'];}}]},
+ {t:'社長あての愚痴を、社長本人に送ってしまった',b:'社内チャットの宛先を間違えた。既読がついた。',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F',o:[
+  {t:'すぐに謝りに行く',d:'コミュ力が試される',on:()=>{if(Math.random()<chk(['COMM'],58)){G.boss+=1;return ['「正直でいいね」と笑ってくれた。なぜか評価が上がった。','good'];}G.boss-=1.5;G.mental-=8;return ['しばらく社長と目が合わなくなった。','bad'];}},
+  {t:'愚痴を「改善提案」に書き換えて送り直す',d:'ビジネス力が試される',on:Y=>{if(Math.random()<chk(['BIZ','COMM'],62)){Y.mod+=2;return ['提案が通って、全社の制度が変わった。','good'];}G.mental-=5;return ['「で、さっきのは？」と聞かれた。','bad'];}}]},
+ {t:'顧客から「これ、バグですよね？」と言われた',b:'……正直、バグだ。',cond:()=>G.co.tier!=='S',o:[
+  {t:'正直に謝って直す',on:Y=>{addP('thanks',1);bump('COMM',1);Y.mod+=1;return ['誠実な対応で、逆に信頼された。','good'];}},
+  {t:'「仕様です」と言い切る',on:Y=>{if(Math.random()<.45){Y.mod+=1;return ['「なるほど、仕様なら仕方ない」と納得された。良心が少し痛む。',null];}Y.mod-=3;G.mental-=6;return ['3日後、同じバグでSNSが炎上した。','bad'];}}]},
+ {t:'採用面接の面接官を頼まれた',cond:()=>G.level>=2&&G.co.tier!=='F',o:[
+  {t:'じっくり人柄と技術を見る',on:Y=>{addP('mentees',1);bump('COMM',2);Y.mod+=1;return ['採用した人が、のちのエースになった。','good'];}},
+  {t:'難しい技術質問で圧をかける',on:()=>{G.boss-=.5;return ['候補者に辞退された。口コミサイトに書かれた。','bad'];}}]},
+ {t:'社内ハッカソンに出ないかと誘われた',o:[
+  {t:'出る',d:'実装とUI/UXの力が試される',on:Y=>{if(Math.random()<chk(['CODE','UX'],62)){Y.mod+=2;G.fame+=2;return ['優勝！ 賞品は高級な椅子だった。腰痛が治った。','good'];}G.mental-=4;return ['徹夜したのに、デモ中に落ちた。','bad'];}},
+  {t:'週末は寝る',on:()=>{addP('life',1);G.mental+=6;return ['よく寝た。月曜の自分がいちばん強い。','good'];}}]},
+ {t:'新人が「AIで全部書きました」とPRを出してきた',b:'3000行ある。テストはない。',cond:()=>G.level>=2&&G.co.tier!=='F',o:[
+  {t:'1行ずつ丁寧にレビューする',on:Y=>{addP('mentees',1);bump('ARCH',2);G.mental-=4;Y.mod+=1;return ['致命的なバグを5つ見つけた。新人の目がキラキラしていた。','good'];}},
+  {t:'LGTMを押す',on:Y=>{if(Math.random()<.5){Y.mod-=3;Y.inc+=1;return ['本番で謎のエラーが出た。誰も中身を理解していなかった。','bad'];}return ['なぜか問題なく動いている。今のところは。',null];}}]},
+ {t:'障害報告書を書くことになった',cond:()=>G.co.tier!=='F',o:[
+  {t:'原因を正直に、くわしく書く',on:()=>{bump('INFRA',1);G.boss+=.5;return ['「わかりやすい」と全社に共有された。','good'];}},
+  {t:'「再発防止に努めます」でまとめる',on:()=>{G.mental+=2;return ['3か月後、まったく同じ障害が起きた。',null];}}]},
+ {t:'技術的負債を返したい',b:'10年前のコードに「あとで直す」と書いてある。',o:[
+  {t:'経営陣に数字で説明する',d:'ビジネス力とコミュ力が試される',on:Y=>{if(Math.random()<chk(['BIZ','COMM'],62)){Y.mod+=2;bump('ARCH',1);return ['リファクタリング期間を勝ち取った。開発速度が上がった。','good'];}return ['「で、売上はいくら増えるの？」で話が終わった。','bad'];}},
+  {t:'業務の合間にこっそり直す',on:Y=>{bump('ARCH',2);if(Math.random()<.35){Y.mod-=2;return ['直したら別の場所が壊れた。こっそりやったので誰にも相談できない。','bad'];}return ['誰にも気づかれずに、コードがきれいになった。','good'];}}]},
+ {t:'「来月から全員出社です」とお知らせが来た',cond:()=>G.co.tier!=='X'&&G.co.tier!=='F',o:[
+  {t:'従う',on:()=>{G.mental-=6;bump('COMM',1);return ['満員電車に揺られる日々。雑談は増えた。',null];}},
+  {t:'週2リモートを交渉する',d:'コミュ力が試される',on:()=>{if(Math.random()<chk(['COMM'],60)){G.mental+=4;return ['交渉成立。チーム全員から感謝された。','good'];}G.boss-=1;return ['「みんな出社してるんだけど」と言われた。','bad'];}},
+  {t:'転職サイトを眺める',on:()=>{G.flags.hunt=1;return ['思ったより声がかかりそうだ。','good'];}}]},
+ {t:'オフィスのコーヒーマシンが壊れた',b:'フロア全体の生産性が目に見えて落ちている。',cond:()=>G.co.tier!=='F',o:[
+  {t:'分解して直す',d:'インフラの力が試される',on:()=>{if(Math.random()<chk(['INFRA'],50)){G.fame+=1;G.mental+=4;return ['直った。フロアの英雄になった。','good'];}G.mental-=3;return ['部品がひとつ余った。マシンは二度と動かなかった。','bad'];}},
+  {t:'近くのカフェで仕事する',on:()=>{G.mental+=3;return ['カフェの方が集中できた。',null];}}]},
+ {t:'サービスのドメインの更新期限が、今日までだった',b:'担当者は先月辞めている。',o:[
+  {t:'すぐ更新する',on:Y=>{Y.mod+=1;return ['ギリギリ間に合った。誰にも気づかれていないが、会社を救った。','good'];}},
+  {t:'誰かがやるはず',on:Y=>{if(Math.random()<.5){Y.mod-=3;G.mental-=8;Y.inc+=1;return ['翌朝、サービスが見られなくなった。','bad'];}return ['誰かがやってくれていた。',null];}}]},
+ {t:'海外のエンジニアから、プルリクエストが届いた',cond:()=>G.fame>=10,o:[
+  {t:'英語でていねいにレビューする',on:()=>{addP('mentees',1);bump('COMM',2);G.fame+=2;return ['世界中にコントリビューターが増えた。','good'];}},
+  {t:'翻訳ツールで「LGTM」とだけ返す',on:()=>['シンプルが一番。',null]}]},
+ {t:'Excel方眼紙の設計書が届いた',b:'取引先からだ。シートが48枚ある。',cond:()=>G.co.tier!=='X',o:[
+  {t:'黙って読む',on:Y=>{G.mental-=5;Y.mod+=1;return ['3日かけて読んだ。目が方眼紙になった。',null];}},
+  {t:'変換ツールを作る',d:'実装力が試される',on:Y=>{if(Math.random()<chk(['CODE'],60)){Y.mod+=2;G.fame+=1;return ['社内で大人気のツールになった。','good'];}return ['セル結合に負けた。','bad'];}}]},
+ {t:'飲み会で社長がカラオケを熱唱している',cond:()=>['B','C','D','SU'].includes(G.co.tier),o:[
+  {t:'全力でタンバリンを叩く',on:()=>{G.boss+=1;G.mental-=3;bump('COMM',1);return ['社長に名前を覚えられた。','good'];}},
+  {t:'終電を理由に帰る',on:()=>{addP('life',1);G.mental+=4;return ['家でゆっくり寝た。',null];}}]},
+ {t:'自分の書いたコードがSNSで晒されていた',b:'「これはひどい」と1000件リポストされている。',cond:()=>G.fame>=5,o:[
+  {t:'理由を説明するスレッドを書く',d:'コミュ力が試される',on:()=>{if(Math.random()<chk(['COMM'],64)){G.fame+=4;return ['「事情があったのか……」と共感が集まり、むしろフォロワーが増えた。','good'];}G.mental-=10;return ['火に油を注いだ。','bad'];}},
+  {t:'黙って直す',on:()=>{bump('CODE',2);G.mental-=4;return ['翌週には誰も覚えていなかった。',null];}}]},
+ {t:'怪しいアクセスが急増している',cond:()=>G.co.tier!=='F',o:[
+  {t:'自分で攻撃を食い止める',d:'セキュリティとインフラの力が試される',on:Y=>{if(Math.random()<chk(['SEC','INFRA'],62)){Y.mod+=3;G.fame+=2;bump('SEC',2);return ['攻撃を完全にブロックした。セキュリティチームにスカウトされた。','good'];}Y.mod-=2;Y.inc+=1;return ['一部のデータが漏れてしまった……。','bad'];}},
+  {t:'セキュリティ担当にすぐ連絡する',on:()=>{bump('SEC',1);return ['迅速なエスカレーションで、被害はゼロ。',null];}}]},
+ {t:'週末に作ったアプリが、ランキング1位になった',cond:()=>G.ab.CODE>=58,o:[
+  {t:'本気で育てる',d:'副収入になるが、疲れる',on:Y=>{Y.side+=100+rnd(300);bump('BIZ',2);G.mental-=6;G.fame+=2;return ['月の広告収入が、本業の給料を超えた月があった。','good'];}},
+  {t:'そっとしておく',on:()=>['1か月後、ランキングから消えた。',null]}]},
+ {t:'取引先から「ITでなんとかして」と言われた',b:'何を、どう、なんとかするのかは不明。',cond:()=>G.co.tier!=='S',o:[
+  {t:'困りごとを根掘り葉掘り聞く',d:'ビジネス力が試される',on:Y=>{if(Math.random()<chk(['BIZ'],58)){Y.mod+=2;addP('thanks',2);return ['本当の課題は、紙の伝票だった。半年後、大型案件になった。','good'];}return ['3時間話して、結論は「なんかいい感じに」だった。',null];}},
+  {t:'「なんとかします」と答える',on:Y=>{G.mental-=6;Y.mod+=1;return ['なんとかした。何をしたのかは自分でもよくわからない。',null];}}]},
+ {t:'エレベーターで、CTOと二人きりになった',cond:()=>['S','A','B','SU'].includes(G.co.tier)&&G.level<=3,o:[
+  {t:'温めていたアイデアを30秒で話す',d:'コミュ力とビジネス力が試される',on:Y=>{if(Math.random()<chk(['COMM','BIZ'],62)){Y.mod+=2;G.boss+=1;return ['「詳しく聞かせて」と言われた。新プロジェクトのリーダーに。','good'];}return ['途中で扉が開いた。','bad'];}},
+  {t:'天気の話をする',on:()=>['「最近寒いですね」「そうですね」。平和だった。',null]}]},
+ {t:'大雪で電車が止まった',o:[
+  {t:'自宅で黙々と開発する',on:Y=>{Y.mod+=1;return ['誰にも話しかけられず、1週間分進んだ。','good'];}},
+  {t:'雪だるまを作る',on:()=>{addP('life',1);G.mental+=8;return ['最高の雪だるまができた。','good'];}}]},
+ {t:'健康診断でひっかかった',cond:()=>G.age>=35,o:[
+  {t:'生活を見直す',on:Y=>{addP('life',2);G.mental+=6;Y.mod-=1;return ['毎朝歩くようになった。体が軽い。','good'];}},
+  {t:'見なかったことにする',on:()=>{G.mental-=4;return ['再検査の封筒は、まだ開けていない。','bad'];}}]},
+ {t:'ステージングのつもりが、本番環境だった',b:'ターミナルの背景色を見て、手が止まった。',o:[
+  {t:'すぐに報告する',on:()=>{bump('COMM',1);G.boss+=.5;return ['被害は最小限。報告の早さを褒められた。','good'];}},
+  {t:'何もなかったことにする',on:Y=>{if(Math.random()<.5){Y.mod-=4;Y.inc+=1;G.mental-=10;return ['ログにすべて残っていた。','bad'];}return ['何もなかった。心臓には悪かった。',null];}}]},
+ {t:'エイプリルフール企画を任された',cond:()=>['A','C','SU'].includes(G.co.tier),o:[
+  {t:'全力でふざける',d:'UI/UXとコミュ力が試される',on:Y=>{if(Math.random()<chk(['UX','COMM'],60)){G.fame+=3;Y.mod+=1;return ['企画がネットで大バズり。トレンド入りした。','good'];}G.mental-=4;return ['本気にした人から、問い合わせが200件来た。','bad'];}},
+  {t:'無難にまとめる',on:()=>['誰の記憶にも残らなかった。',null]}]},
+ {t:'会議で「それ、AIに聞けばよくない？」と言われた',cond:()=>G.co.tier!=='F',o:[
+  {t:'その場でAIに聞いてみせる',on:Y=>{if(Math.random()<.5){Y.mod+=1;return ['完璧な答えが返ってきた。会議が5分で終わった。','good'];}return ['自信満々にまちがった答えが返ってきた。会議が2時間延びた。','bad'];}},
+  {t:'AIの限界を丁寧に説明する',on:()=>{bump('DATA',1);bump('COMM',1);return ['なるほど、という空気になった。',null];}}]},
+ /* ---- ベテラン向け ---- */
+ {t:'新卒が、自分より速くコードを書く',v:1,b:'AIエディタを使いこなしている。キーボードの音がしない。',cond:()=>G.age>=38&&EMP(),o:[
+  {t:'新しいやり方を教わる',d:'実装力が上がる。プライドは少し傷つく',on:Y=>{bump('CODE',2);G.mental-=4;Y.mod+=1;return ['「ここ、こうすると速いですよ」。悔しいけど、本当に速かった。','good'];}},
+  {t:'経験で勝負する',d:'設計力しだい',on:Y=>{if(Math.random()<chk(['ARCH'],T().core)){Y.mod+=3;return ['速さでは負けた。でも、3か月後に壊れない設計をしたのは自分だった。','good'];}Y.mod-=3;G.mental-=6;return ['「その知見、もう古いかもしれません」と言われた。','bad'];}},
+  {t:'育てる側に回る',d:'後輩が育つ。自分の評価は上がりにくい',on:Y=>{addP('mentees',2);bump('COMM',1);return ['速さは若手に任せて、レビューと相談役に回った。',null];}}]},
+ {t:'社内の技術が、まるごと入れ替わる',v:1,b:'10年使ってきたフレームワークが、来年で廃止される。',cond:()=>G.age>=38,o:[
+  {t:'一から学び直す',d:'しばらくつらい。そのぶん伸びる',on:Y=>{G.mental-=10;bump('CODE',3);bump('INFRA',2);Y.mod-=1;return ['最初の半年は、新人に戻った気分だった。',null];}},
+  {t:'古いシステムの守り人になる',d:'今は頼られる。市場価値は上がらない',on:Y=>{G.flags.legacy=1;Y.mod+=2;addP('thanks',1);G.mental+=2;return ['誰も触れないシステムの、唯一の理解者になった。',null];}},
+  {t:'移行プロジェクトを率いる',d:'設計とコミュ力しだい。失敗すると痛い',on:Y=>{if(Math.random()<chk(['ARCH','COMM'],(T()?T().core:62)+2)){Y.mod+=4;G.fame+=5;addP('mentees',1);return ['移行は無事に完了。社内で表彰された。','good'];}Y.mod-=4;G.mental-=12;return ['移行は半年遅れた。夜な夜な旧システムと新システムを見比べた。','bad'];}}]},
+ {t:'マネージャーにならないかと打診された',v:1,b:'「人を見るのも、エンジニアの仕事だと思うんだよね」',cond:()=>EMP()&&G.level>=3&&G.track!=='mgmt'&&G.track!=='ic'&&G.age>=32,o:[
+  {t:'引き受ける',d:'人を育てる道。コードを書く時間は減る',on:Y=>{G.track='mgmt';addP('mentees',2);G.mental-=6;Y.mod+=1;return ['カレンダーが1on1で埋まった。','good'];}},
+  {t:'エンジニアでいたいと伝える',d:'技術を極める道。役職は上がりにくくなる',on:Y=>{G.track='ic';G.mental+=5;bump('CODE',1);bump('ARCH',1);Y.mod-=1;return ['「わかった。現場で頼むよ」。少しだけ、空気が冷えた。',null];}}]},
+ {t:'親の介護が始まった',v:1,b:'実家から電話があった。',cond:()=>G.age>=45&&!G.flags.care,o:[
+  {t:'時短勤務にする',d:'家族との時間。評価は下がる',on:Y=>{G.flags.care=1;Y.mod-=3;addP('life',3);G.mental-=3;return ['仕事は減ったが、親とたくさん話せた。',null];}},
+  {t:'介護サービスを探して働き続ける',d:'お金はかかる。心も疲れる',on:Y=>{G.flags.care=1;G.assets-=300;G.mental-=8;return ['仕事は続けられた。週末は実家との往復になった。',null];}},
+  {t:'実家の近くでフルリモートの仕事を探す',d:'評価は少し下がる。家族とプライベートは充実',on:Y=>{G.flags.care=1;Y.mod-=1;addP('life',2);G.mental+=3;return ['会議の背景が、実家の和室になった。','good'];}}]},
+ {t:'役職定年の通知が来た',v:1,b:'55歳になると、役職を外れる決まりだ。',cond:()=>EMP()&&G.age>=55&&G.level>=4&&!G.flags.yakutei&&!G.co.rehire,o:[
+  {t:'受け入れて、後輩を支える',d:'役職と年収が下がる。後輩が育つ',on:Y=>{G.flags.yakutei=1;G.level--;G.lvY=0;addP('mentees',3);G.mental-=4;return ['元部下の下で働くことになった。思ったより悪くない。',null];}},
+  {t:'現場に戻って、手を動かす',d:'役職と年収が下がる。久しぶりのコード',on:Y=>{G.flags.yakutei=1;G.level--;G.lvY=0;bump('CODE',2);G.mental+=5;return ['20年ぶりにエディタの設定を整えた。楽しい。','good'];}},
+  {t:'交渉して役職に残る',d:'ビジネス力とコミュ力しだい',on:Y=>{G.flags.yakutei=1;if(Math.random()<chk(['BIZ','COMM'],T().core+6)){Y.mod+=1;return ['「あなたは例外です」。役職に残れた。','good'];}G.level--;G.lvY=0;G.mental-=10;Y.mod-=2;return ['交渉は通らず、気まずさだけが残った。','bad'];}}]},
+ {t:'「昔はこうだった」と言いかけた',v:1,b:'若手が、自分が10年前に失敗したのと同じ設計をしている。',cond:()=>G.age>=40,o:[
+  {t:'昔話として伝える',d:'伝わるかどうかは、コミュ力しだい',on:Y=>{if(Math.random()<chk(['COMM'],T()?T().core:62)){addP('mentees',1);Y.mod+=1;return ['「その話、もっと聞きたいです」と言われた。','good'];}G.mental-=3;return ['会議が静かになった。','bad'];}},
+  {t:'黙って見守る',d:'失敗から学ぶこともある',on:Y=>{if(Math.random()<.5){addP('mentees',1);return ['若手は自力で気づいて、直していた。',null];}Y.mod-=1;Y.inc+=1;return ['予想どおり壊れた。一緒に直した。',null];}}]},
+ {t:'コードの小さい文字が読めなくなってきた',v:1,b:'画面から少し離すと読める。',cond:()=>G.age>=45,o:[
+  {t:'フォントサイズを上げる',on:Y=>{G.mental+=3;return ['20ptにしたら快適になった。もっと早くやればよかった。','good'];}},
+  {t:'意地で12ptのまま',on:Y=>{G.mental-=4;Y.mod-=1;return ['typoが増えた。','bad'];}}]},
+ {t:'20年前に書いたシステムの障害で呼び出された',v:1,b:'「これ、書いた人しかわからないらしくて……」',cond:()=>G.age>=42,o:[
+  {t:'自分で直す',d:'すぐ直る。また呼ばれる',on:Y=>{Y.mod+=3;addP('thanks',2);G.mental-=6;Y.inc+=1;return ['1時間で直した。「神ですか」と言われた。','good'];}},
+  {t:'ドキュメントを書いて若手に任せる',d:'時間はかかる。次からは呼ばれない',on:Y=>{addP('mentees',2);if(Math.random()<.4){Y.mod-=2;return ['復旧に半日かかって、顧客に怒られた。','bad'];}return ['若手が直した。ドキュメントは社内で一番読まれた。','good'];}}]},
+ {t:'若手に「この会社に未来はありますか」と聞かれた',v:1,b:'1on1の最後の5分だった。',cond:()=>EMP()&&G.level>=3,o:[
+  {t:'本音で話す',d:'信頼される。会社からの評価は別',on:Y=>{addP('mentees',1);addP('thanks',1);return ['いいところも悪いところも話した。若手は残ることにした。','good'];}},
+  {t:'会社のビジョンを語る',d:'ビジネス力しだい',on:Y=>{if(Math.random()<chk(['BIZ'],T().core)){Y.mod+=2;return ['若手の目が輝いた。自分も少し元気になった。','good'];}Y.mod-=1;return ['翌月、若手は退職エントリを書いていた。','bad'];}},
+  {t:'外の世界も見てみたら、と勧める',d:'若手のためにはなる。チームは困る',on:Y=>{addP('mentees',1);addP('thanks',2);Y.mod-=2;return ['若手は転職して、年賀状をくれるようになった。',null];}}]},
+ {t:'カンファレンスで「昔、記事を読んでいました」と言われた',v:1,b:'相手は、どこかの会社のCTOだった。',cond:()=>G.age>=40&&G.fame>=25,o:[
+  {t:'照れる',on:Y=>{G.mental+=8;addP('thanks',2);return ['帰りの電車で、ずっとにやけていた。','good'];}},
+  {t:'次の記事を書くと約束する',d:'知名度が上がる。少し大変',on:Y=>{G.mental+=3;G.fame+=4;addP('thanks',2);return ['10年ぶりに技術ブログを書いた。','good'];}}]},
+ {t:'育休を取るか迷っている',b:'子どもが生まれたばかりだ。',cond:()=>EMP()&&G.flags.child&&G.year-G.flags.child<=1&&!G.flags.ikukyu,o:[
+  {t:'半年取る',d:'家族との時間。その年の評価は下がる',on:Y=>{G.flags.ikukyu=1;Y.mod-=3;addP('life',5);G.mental+=8;return ['首がすわる瞬間に立ち会えた。','good'];}},
+  {t:'2週間だけ取る',on:Y=>{G.flags.ikukyu=1;Y.mod-=1;addP('life',2);G.mental+=3;return ['短いけれど、大事な2週間だった。',null];}},
+  {t:'取らない',d:'評価は守れる。あとで後悔するかも',on:Y=>{G.flags.ikukyu=1;Y.mod+=1;addP('life',-2);G.mental-=4;return ['仕事は順調。子どもの写真は、スマホの中で増えていった。',null];}}]},
+ /* ---- あるある ---- */
+ {t:'リリース前夜、テストが1件だけ落ちる',b:'ほかの1,203件はすべて通っている。',o:[
+  {t:'気にせずリリースする',d:'うまくいけば評価が上がる',on:Y=>{if(Math.random()<.6){Y.mod+=2;return ['何も起きなかった。たぶん、たまたま。','good'];}Y.mod-=4;G.mental-=10;Y.inc+=2;return ['その1件が、本番でも落ちた。','bad'];}},
+  {t:'リリースを延期して直す',d:'確実。PdMには謝ることになる',on:Y=>{Y.mod-=1;G.mental-=2;addP('thanks',1);return ['原因はタイムゾーンだった。リリースは2日遅れた。',null];}},
+  {t:'テストのほうをコメントアウトする',on:Y=>{if(Math.random()<.5){Y.mod+=1;return ['見なかったことにした。','good'];}Y.mod-=3;G.mental-=6;return ['3か月後、まさにそこが壊れた。git blameに自分の名前があった。','bad'];}}]},
+ {t:'「これ、どれくらいで終わる？」と聞かれた',b:'相手の顔には「1か月」と書いてある。',o:[
+  {t:'正直に3か月と答える',d:'その場は気まずい。あとが楽',on:Y=>{if(Math.random()<.6){Y.mod+=2;return ['「長いね」と言われたが、ぴったり3か月で終わった。','good'];}Y.mod-=1;return ['「じゃあ他の人に頼むね」と言われた。',null];}},
+  {t:'期待どおり1か月と答える',d:'その場は喜ばれる。あとが地獄',on:Y=>{Y.mod+=1;G.mental-=12;return ['デスマーチが始まった。','bad'];}},
+  {t:'「調べてから答えます」',d:'ビジネス力が上がる',on:Y=>{bump('BIZ',1);return ['調べたら4か月だった。',null];}}]},
+ {t:'「全部いい感じにしておいて」と言われた',b:'仕様書はない。',o:[
+  {t:'仕様を詰め直す',d:'確実。少し煙たがられる',on:Y=>{bump('COMM',1);Y.mod+=1;G.mental-=3;return ['質問を37個した。全部に答えてもらえた。',null];}},
+  {t:'いい感じに作る',d:'当たれば大きい',on:Y=>{if(Math.random()<chk(['UX','BIZ'],T()?T().core-4:58)){Y.mod+=3;return ['「そう、これ！」。察する力が評価された。','good'];}Y.mod-=3;G.mental-=5;return ['「いい感じ」ではなかったらしい。','bad'];}}]},
+ {t:'夜22時、上司から「至急」とだけ届いた',b:'内容は書かれていない。',cond:()=>EMP(),o:[
+  {t:'すぐ対応する',d:'評価は上がる。プライベートは削れる',on:Y=>{Y.mod+=1;G.mental-=6;addP('life',-1);return ['用件は「明日の会議、10分早めていい？」だった。',null];}},
+  {t:'明日の朝に返す',on:Y=>{addP('life',1);if(Math.random()<.65){G.mental+=2;return ['大した用ではなかった。','good'];}Y.mod-=2;return ['本当に至急だった。朝イチで謝った。','bad'];}}]},
+ {t:'オンライン会議で、ずっとミュートのまま熱弁していた',b:'5分間。誰も止めてくれなかった。',o:[
+  {t:'もう一度、最初から話す',on:Y=>{bump('COMM',1);G.mental-=2;return ['2回目のほうがうまく話せた。',null];}},
+  {t:'チャットに要約を書く',on:Y=>{Y.mod+=1;return ['要約のほうがわかりやすいと言われた。','good'];}}]},
+ {t:'使っているライブラリの作者が、メンテをやめた',b:'READMEに「もう疲れました」と書いてある。',o:[
+  {t:'自分たちでフォークして保守する',d:'実装力が上がる。手間は増える',on:Y=>{bump('CODE',2);G.mental-=6;Y.mod+=1;return ['いつの間にか、フォーク版のほうが有名になった。','good'];}},
+  {t:'別のライブラリに乗り換える',d:'設計力が上がる。移行がたいへん',on:Y=>{bump('ARCH',1);Y.mod-=1;return ['移行に1か月かかった。',null];}},
+  {t:'寄付して応援する',d:'お金は減る。感謝される',on:Y=>{G.assets-=10;addP('thanks',2);G.fame+=2;return ['作者から「もう少しだけ頑張ります」と返事が来た。','good'];}}]},
+ {t:'辞めた人が作ったExcelマクロが動かない',b:'全社の経費精算がこのマクロで回っている。',cond:()=>G.co.tier!=='X',o:[
+  {t:'解読して直す',d:'感謝される。疲れる',on:Y=>{bump('CODE',1);addP('thanks',2);G.mental-=5;return ['変数名が全部「a1」「a2」だった。それでも直した。','good'];}},
+  {t:'ちゃんとしたシステムに作り直そうと提案する',d:'ビジネス力しだい',on:Y=>{if(Math.random()<chk(['BIZ','COMM'],T()?T().core-2:60)){Y.mod+=3;bump('BIZ',1);return ['予算がついた。社内の救世主になった。','good'];}Y.mod-=1;return ['「マクロで動いてるんだから、いいじゃない」と言われた。',null];}}]},
+ {t:'評価面談で「もっと主体性を」と言われた',b:'具体的な話は出なかった。',cond:()=>EMP(),o:[
+  {t:'具体的に何をすればいいか聞く',on:Y=>{bump('COMM',1);Y.mod+=1;return ['3つの目標を一緒に決めた。',null];}},
+  {t:'主体的に転職サイトを見る',on:Y=>{G.mental+=3;return ['主体性を発揮した。',null];}},
+  {t:'黙ってうなずく',on:Y=>{G.mental-=3;return ['「主体性とは」で検索した。',null];}}]},
+ {t:'仕様書の最終更新日が8年前だった',b:'実装とまったく合っていない。',o:[
+  {t:'コードを正として読む',on:Y=>{bump('CODE',1);return ['結局、コードがいちばん正しい仕様書だった。',null];}},
+  {t:'仕様書を最新にする',d:'地味だが感謝される',on:Y=>{bump('COMM',1);addP('thanks',1);G.mental-=3;Y.mod+=1;return ['後から来た人に、すごく感謝された。','good'];}}]},
+ {t:'訓練用の偽メールを、うっかり開いた',b:'件名は「【至急】賞与のお知らせ」だった。',cond:()=>EMP(),o:[
+  {t:'正直に報告する',on:Y=>{G.mental-=2;bump('SEC',1);return ['研修をもう一度受けることになった。',null];}},
+  {t:'黙っている',on:Y=>{if(Math.random()<.6){Y.mod-=1;G.mental-=6;return ['全社の報告会で「開いた人の割合」に自分も入っていた。','bad'];}return ['バレなかった。でも、なぜか落ち着かない。',null];}}]},
+ {t:'チームで自分だけ、深夜まで残っている',b:'明日のデモの準備が終わらない。',cond:()=>G.co.tier!=='F',o:[
+  {t:'キリのいいところで帰る',d:'プライベートを守る。デモは少し粗くなる',on:Y=>{addP('life',1);Y.mod-=1;G.mental+=2;return ['デモは7割の出来。でも、よく眠れた。',null];}},
+  {t:'終わるまで残る',d:'評価は上がる。心と生活は削れる',on:Y=>{Y.mod+=2;G.mental-=8;addP('life',-1);return ['デモは大成功。帰りはタクシーだった。','good'];}}]},
+ {t:'後輩が本番で大きなミスをした',b:'後輩は青ざめて固まっている。',cond:()=>G.level>=2&&G.co.tier!=='F',o:[
+  {t:'自分の責任だとかばう',d:'後輩は救われる。自分の評価は下がる',on:Y=>{addP('mentees',1);addP('thanks',2);Y.mod-=2;return ['後輩は、あの日のことをずっと覚えているらしい。','good'];}},
+  {t:'一緒に原因を探して、仕組みで防ぐ',d:'後輩が育つ。疲れる',on:Y=>{addP('mentees',2);bump('INFRA',1);G.mental-=4;return ['同じミスが二度と起きない仕組みができた。','good'];}},
+  {t:'事実をそのまま報告する',d:'評価は守れる。後輩との距離は開く',on:Y=>{Y.mod+=1;G.mental-=2;return ['正しい対応だった。後輩とは、少し話しにくくなった。',null];}}]},
+ {t:'画面共有で、デスクトップが丸見えになった',b:'「新しいフォルダー (27)」がずらりと並んでいる。',o:[
+  {t:'堂々とする',on:Y=>{G.mental+=1;return ['誰も何も言わなかった。それがいちばんつらかった。',null];}},
+  {t:'慌てて共有を止める',on:Y=>{G.mental-=2;return ['止めたつもりが、カメラを止めていた。',null];}}]},
+ {t:'ペアプロの相手が、Vimしか使わない',b:'マウスに触れようとすると悲しい顔をされる。',o:[
+  {t:'Vimを覚える',d:'実装力が上がる。最初はつらい',on:Y=>{bump('CODE',1);G.mental-=3;return [':q! だけは完璧に覚えた。',null];}},
+  {t:'自分のエディタの良さを語る',on:Y=>{bump('COMM',1);return ['2時間語り合って、コードは1行も書かなかった。',null];}}]},
+ {t:'本番環境でだけ起きるバグがある',b:'手元ではどうやっても再現しない。',o:[
+  {t:'ログを仕込んで、根気よく待つ',d:'インフラ力が上がる。時間がかかる',on:Y=>{bump('INFRA',1);Y.mod+=1;G.mental-=3;return ['3週間後、ついに尻尾をつかんだ。原因はサーバーの時計のずれだった。','good'];}},
+  {t:'「再現しないので様子見」にする',on:Y=>{if(Math.random()<.5)return ['そのまま二度と起きなかった。謎だ。',null];Y.mod-=2;Y.inc+=1;return ['年末の繁忙期に、盛大に再現した。','bad'];}}]},
+ {t:'ドキュメントを書く時間がない',b:'リリースは来週だ。',o:[
+  {t:'それでも書く',d:'今は損。あとで効く',on:Y=>{addP('thanks',1);Y.mod-=1;if(Math.random()<.5)addP('mentees',1);return ['新しく入った人が、初日からコードを読めた。','good'];}},
+  {t:'あとで書く',d:'今は得。あとで困る',on:Y=>{Y.mod+=1;if(Math.random()<.6){G.mental-=4;return ['半年後、自分のコードが読めなくて困った。','bad'];}return ['「あとで」は、まだ来ていない。',null];}}]},
+ {t:'年収は上がるが、やりたくない仕事の打診',b:'「君にしか頼めない」と言われた。中身は、10年前のシステムのお守りだ。',cond:()=>EMP()&&G.age>=28,o:[
+  {t:'引き受ける',d:'お金と評価。心は少し削れる',on:Y=>{Y.side+=60+rnd(80);Y.mod+=2;G.mental-=8;return ['手当がついた。毎朝、少しだけ足が重い。',null];}},
+  {t:'断って、今の仕事を続ける',d:'心は守れる。評価は少し下がる',on:Y=>{G.mental+=4;Y.mod-=1;bump('CODE',1);return ['好きな仕事を続けられた。',null];}}]},
+ {t:'気になる新技術の勉強会が、子どもの運動会と重なった',b:'どちらも土曜の朝だ。',cond:()=>G.flags.child,o:[
+  {t:'運動会に行く',on:Y=>{addP('life',2);G.mental+=5;return ['リレーでビリから2人抜いた。泣いた。','good'];}},
+  {t:'勉強会に行く',d:'スキルは伸びる。家族は少しさびしい',on:Y=>{bump('DATA',2);addP('life',-1);return ['勉強会は最高だった。帰ったら、少し気まずかった。',null];}}]}
+];
+const BURN={t:'朝、体が動かない',b:'メンタルが限界に近い。',o:[
+ {t:'休職する',d:'しっかり休んで回復する。評価は下がらない',on:Y=>{Y.rest=1;G.mental=clamp(G.mental+45,0,85);return ['3か月休んだ。少しずつ元気が戻ってきた。',null];}},
+ {t:'無理して続ける',on:Y=>{if(Math.random()<.5){Y.mod-=6;G.mental=10;return ['倒れてしまった……。','bad'];}Y.mod-=1;return ['なんとか乗り切った。','bad'];}}]};
+const LIFE=[{t:'結婚しました',a:[26,42],k:'married',d:'人生のパートナーができた。',m:15},{t:'子どもが生まれました',a:[28,45],k:'child',d:'守るものができた。',m:10,need:'married'}];
+
+function careerHub(){showResultAgain();}
+function turnYears(){const lim=[60,65,70].find(t=>t>G.age)||99;return Math.max(1,Math.min(3,lim-G.age));}
+function careerTurn(){
+ G.next={fn:'careerTurn',a:[]};save();
+ const yrs=turnYears();const items=[];const Ys=[];const st={stop:false,used:[]};
+ const R=f=>({run:()=>st.stop?[]:f()});
+ for(let y=0;y<yrs;y++){
+  const Y={prs:0,rels:0,inc:0,mod:0,side:0,aw:[],rest:0,months:12};Ys.push(Y);
+  items.push(R(()=>{G.age++;G.year++;G.mental=clamp(G.mental+12,0,90);Y.start=snap();TK.Y=Y;return [{t:`${G.year}年度（${G.age}歳）`,c:'yr'}];}));
+  const evN=Math.random()<(G.age>=40?.25:.4)?1:2;const evM=shuffle([2,4,5,7,8,10]).slice(0,evN);
+  const proj=shuffle(PROJ.slice()).slice(0,3);
+  for(let m=1;m<=12;m++){
+   const mon=(m+2)%12+1;
+   items.push(R(()=>monthLog(Y,mon,m,proj)));
+   if(evM.includes(m))items.push({evf:()=>st.stop?null:pickEv(st.used)});
+   if(m===6)items.push({evf:()=>{if(st.stop)return null;return G.mental<30?BURN:null;}});
+   if(m===9){items.push(R(()=>{const L=LIFE.find(l=>!G.flags[l.k]&&G.age>=l.a[0]&&G.age<=l.a[1]&&(!l.need||G.flags[l.need]));if(!L||Math.random()>=.22)return [];G.flags[L.k]=G.year;G.mental+=L.m;G.hist.push({y:G.year,t:L.t});return [{t:`💐 ${L.t}。${L.d}`,c:'good'}];}));}
+   if(m===11)items.push(R(()=>Math.random()<.3?[{t:'ニュース：'+pick(NEWS),c:'news'}]:[]));
+  }
+  items.push(R(()=>{finishYear(Y);Y.fin=1;const c=G.co;if(Y.dead||(G.streak.endsWith('DD')&&['S','SU'].includes(c.tier)))st.stop=true;return Y.out;}));
+ }
+ ticker({kick:esc(G.co.name),title:yrs===1?`${G.year+1}年度`:`${G.year+1}〜${G.year+yrs}年度`,items,mode:'career',Y:Ys[0],done:()=>showResult(Ys.filter(y=>y.fin))});
+}
+function pickEv(used){const ok=e=>(!e.cond||e.cond())&&!(used&&used.includes(e.t));let pool=CEV.filter(ok);const vp=pool.filter(e=>e.v);if(vp.length&&G.age>=40&&Math.random()<Math.min(.5,(G.age-37)*.05))pool=vp;const e=pick(pool.length?pool:CEV.filter(e=>!e.cond||e.cond()));if(used)used.push(e.t);return e;}
+const MINI=[
+ ['ノートPCにコーヒーをこぼした。',()=>{G.mental-=4;},'bad'],['書いたテストが一発で全部通った。逆に怖い。',null,''],['ペアプロ相手のショートカット芸に感動した。',()=>bump('CODE',1),''],
+ ['ユーザーに「神対応」とお礼を言われた。',()=>{G.mental+=4;addP('thanks',1);},'good'],['社内のWi-Fiが1日止まった。仕事にならなかった。',()=>{G.mental-=2;},''],['ランチで隣の席の人が、自分たちのサービスを使っていた。',()=>{G.mental+=5;},'good'],
+ ['予約した会議室で、知らない人たちが会議をしていた。',null,''],['「とりあえず動くもの」が、3年間動き続けていると判明した。',null,''],['勉強会で名刺を50枚配った。',()=>bump('COMM',1),''],
+ ['リリース直前にtypoを見つけた。セーフ。',null,'good'],['後輩に「あんなふうになりたい」と言われた。',()=>{G.mental+=6;addP('mentees',1);},'good'],['自動テストが謎の理由で落ち続けた。再実行したら通った。',()=>{G.mental-=2;},''],
+ ['キーボードを新調した。打鍵感が最高。',()=>{G.mental+=3;},'good'],['障害の原因は、うるう年だった。',()=>bump('INFRA',1),''],['チームの雑談チャンネルで、猫の写真が100枚を超えた。',()=>{G.mental+=2;},''],
+ ['「ちょっといいですか」から始まる相談が、2時間続いた。',()=>{G.mental-=3;},''],['ずっと探していたバグが、シャワー中にわかった。',()=>bump('CODE',1),'good'],['READMEを書いたら、問い合わせが半分になった。',()=>bump('COMM',1),'good'],
+ ['「念のため」で入れたif文が、本番で唯一役に立った。',null,'good'],['console.logを消し忘れて本番に出した。',()=>{G.mental-=2;},''],['「すぐ終わります」と言った会議が、1時間延びた。',()=>{G.mental-=2;},''],
+ ['force pushする直前に、手が止まった。セーフ。',null,'good'],['朝会が長引いて、昼会になった。',()=>{G.mental-=2;},''],['新しいPCのセットアップで、1日が終わった。',null,''],
+ ['エラーメッセージで検索したら、5年前の自分の質問が出てきた。答えはついていなかった。',null,''],['レビューで「nit:」が27件ついた。',()=>{G.mental-=2;},''],['「動いてるから触るな」というコメントを見つけた。触らなかった。',null,''],
+ ['カレンダーの「集中タイム」に会議を入れられた。',()=>{G.mental-=3;},''],['障害の原因は、またDNSだった。',()=>bump('INFRA',1),''],['「手元では動くんですけど」と言ってしまった。',null,''],
+ ['金曜の夕方に「ちょっとだけ見てほしい」と言われた。',()=>{G.mental-=3;addP('thanks',1);},''],['変数名を考えるのに30分かかった。',null,''],['正規表現を書いて、翌日には読めなくなっていた。',null,''],
+ ['後輩の質問に答えていたら、自分の理解が深まった。',()=>{addP('mentees',1);bump('COMM',1);},'good'],['有給を取ったら、チームが自分なしでも回っていた。うれしいような、さびしいような。',()=>{G.mental+=4;addP('life',1);},''],
+ ['ユーザーの要望どおりに作ったら、「やっぱり元のほうがいい」と言われた。',()=>{G.mental-=3;},'']];
+function monthLog(Y,mon,m,proj){
+ const o=ovr();const mg=G.track==='mgmt'&&G.level>=4;const k=(G.role==='PM'?.3:1)*(mg?.35:1)*(G.co.tier==='X'?.6:1);
+ const p=Math.max(0,Math.round(((o-35)*5*k/12)*(1+gauss()*.25)*(Y.rest&&m<=6?.3:1)));Y.prs+=p;
+ const out=[];
+ if(m===1)out.push({t:`${mon}月：「${proj[0]}」にアサインされた。`});
+ else if(m===5)out.push({t:`${mon}月：「${proj[1]}」が始まった。`});
+ else if(m===9)out.push({t:`${mon}月：「${proj[2]}」を担当することに。`});
+ if(Math.random()<.18+Math.max(0,o-T().core)/60){Y.rels++;out.push({t:`${mon}月：リリース成功！`,c:'good'});}
+ else if(Math.random()<.22)out.push({t:`${mon}月：${pick(['コードレビューで鋭い指摘をした','スプリントを完走した','設計書をまとめあげた','勉強会でLTをした','バグを3件つぶした','チームで打ち上げ','ペアプロで後輩を助けた','仕様変更に振り回された','なぜかテストが全部通った。逆に怖い','コードに「ここは触るな」というコメントを見つけた','チャットの絵文字リアクションが100を超えた','本番と検証環境を間違えかけた','ドキュメントが3年前のままだった','金曜の夕方に仕様変更が来た','「自分の環境では動きます」と言ってしまった','変数名を考えるのに1時間かかった'])}。`});
+ if(!out.length&&Math.random()<.16){const x=pick(MINI);if(x[1])x[1]();G.mental=clamp(G.mental,0,100);out.push({t:`${mon}月：${x[0]}`,c:x[2]});}
+ if(G.co.tier==='X'&&m===6)out.push(...startupMid(Y));
+ return out;
+}
+function startupMid(Y){
+ const c=G.co;const ph=['創業期','シード','シリーズA','シリーズB'];
+ if(c.listed){if(Math.random()<.5){const g=Math.round(G.assets*(Math.random()*.3-.08));Y.fund=g>=0?2:-1;G.assets+=g;return [{t:`株価が${g>=0?'上がり':'下がり'}、資産が ${man(Math.abs(g))} ${g>=0?'増えた':'減った'}。`,c:g>=0?'good':'bad'}];}return [{t:'上場企業の経営者として、株主総会を乗り切った。'}];}
+ const p=sig((G.ab.BIZ*.5+ovr()*.3+G.ab.COMM*.2-64-c.phase*3)/5)*.75+.08;
+ if(Math.random()<p){c.phase++;Y.fund=4;if(c.phase>=4){return ipo(Y);}return [{t:`資金調達に成功！ ${ph[c.phase]}ラウンドへ`,c:'good'}];}
+ if(Math.random()<(c.phase<=1?.3:.18)){c.dead=1;return [{t:'資金が尽きた……。会社をたたむことに。',c:'bad'}];}
+ Y.fund=-2;return [{t:'資金調達は見送り。粘り強く事業を磨く。'}];
+}
+function ipo(Y){
+ const v=Math.round((30000+Math.random()*Math.random()*600000)*(.6+G.ab.BIZ/100));
+ const share=Math.round(v*.3);G.assets+=share;G.co.listed=1;G.co.name=G.co.name;G.fame+=60;Y.aw.push('自社をIPOに導く');
+ return [{t:`🔔 上場！ 時価総額 ${man(v)}。持ち株の価値は ${man(share)}`,c:'gold'}];
+}
+const AWC=[
+ {n:'社内MVP',c:Y=>Y.ev==='S'&&G.co.tier!=='F'&&G.co.tier!=='X'&&!G.awards.some(a=>a.n==='社内MVP'&&a.co===G.co.name&&G.year-a.y<4),p:.35,f:2,rep:1},
+ {n:'OSSでスター1万を獲得',c:()=>G.ab.CODE>=84,p:.07,f:12},
+ {n:'技術書を出版',c:()=>G.ab.ARCH>=74&&G.ab.COMM>=62,p:.06,f:8},
+ {n:'大型カンファレンスで基調講演',c:()=>G.ab.COMM>=78&&G.fame>=30,p:.1,f:12},
+ {n:'CTF世界大会で優勝',c:()=>G.ab.SEC>=86,p:.08,f:15},
+ {n:'データ分析コンペで世界トップ',c:()=>G.ab.DATA>=87,p:.07,f:15},
+ {n:'特許を取得',c:()=>G.ab.ARCH>=76&&['S','A','B'].includes(G.co.tier),p:.06,f:5},
+ {n:'担当ゲームが大ヒット',c:()=>G.role==='GAME'&&G.ab.UX>=78,p:.1,f:12},
+ {n:'担当プロダクトが1000万ユーザー突破',c:()=>G.role==='PM'&&G.ab.BIZ>=78&&['S','A','SU','X'].includes(G.co.tier),p:.1,f:12},
+ {n:'世界中で使われるライブラリを作る',c:()=>G.ab.CODE>=92&&G.ab.ARCH>=85,p:.06,f:30},
+ {n:'なぜか動くコードの伝説',c:()=>false,p:0,f:4},{n:'社長の無茶振りを完遂',c:()=>false,p:0,f:5},{n:'炎上案件を鎮火した英雄',c:()=>false,p:0,f:6},
+ {n:'国際コンピューティング大賞',c:()=>G.fame>=180&&G.peak>=92&&G.age>=40,p:.12,f:60}];
+function finishYear(Y){
+ const out=[];const c=G.co;
+ if(c.tier==='X'&&c.dead){Y.ev='D';Y.sal=0;Y.dead=1;}
+ const core=c.tier==='F'?64:c.tier==='X'?62:c.core;
+ const sN=(G.streak.match(/S/g)||[]).length;
+ G.lvY=(G.lvY||0)+1;
+ const tenure=(c.tier!=='F'&&c.tier!=='X'&&G.level>=3)?Math.min(8,Math.max(0,G.lvY-2)*.9):0;
+ const ex=core+(c.tier==='F'||c.tier==='X'?0:G.level*3.5)+sN*1.8+tenure-Math.max(0,28-G.age)*1.5;
+ const P={gap:ovr()-ex,ev:Y.mod,mental:(G.mental-60)/12,boss:G.boss||0,luck:gauss()*3};
+ if(c.tier==='X'){const xN=((c.xstreak||'').match(/S/g)||[]).length;P.gap=ovr()*.6-45-(c.listed?2:c.phase)*3-xN*2.5;P.fund=Y.fund||0;P.boss=0;P.luck=gauss()*5;}
+ if(c.tier==='F'){const fN=((G.fstreak||'').match(/S/g)||[]).length;P.gap=ovr()-(36+ovr()*.55+fN*2.5);P.boss=0;P.luck=gauss()*5;}
+ if(own().length){const sv=skSum('ev',Y);if(sv)P.skill=sv;if(own().some(s=>s.boss))P.boss=Math.max(0,P.boss);P.boss+=skSum('bossAdd');P.luck=P.luck*skMul('luck')+skSum('luckAdd');if(c.tier==='X'){const f=skSum('fund');if(f)P.fund=(P.fund||0)+f;}}
+ const d=Object.values(P).reduce((a,b)=>a+b,0);
+ Y.parts=P;Y.tenure=tenure;
+ Y.ev=Y.ev||(d>=7.5?'S':d>=2.5?'A':d>=-3?'B':d>=-8?'C':'D');
+ if(c.tier==='F')G.fstreak=((G.fstreak||'')+Y.ev).slice(-3);
+ if(c.tier==='X')c.xstreak=((c.xstreak||'')+Y.ev).slice(-3);
+ // 成長
+ const env={};const w=ROLES[G.role].w;const tb={S:.06,A:.05,B:.03,C:.02,D:0,SU:.05,F:.03,X:.05}[c.tier];
+ AB.forEach(k=>env[k]=w[k]*.35+(w[k]>0?tb:0));
+ if(G.track==='mgmt'){env.COMM+=.05;env.BIZ+=.05;}
+ if(c.tier==='X'){env.BIZ+=.08;env.COMM+=.05;}
+ growYear(env,Y.rest?.7:1);
+ if(!['F','X'].includes(c.tier)&&G.level>=3&&Math.random()<(G.track==='mgmt'?.85:.3))addP('mentees',1);
+ // 年収
+ let sal;
+ if(c.tier==='F'){const unit=Math.max(30,(ovr()-45)*3.2+G.fame*.15);Y.months=12-pois(.8);sal=Math.round(unit*Y.months/10)*10;}
+ else if(c.tier==='X'){sal=c.listed?2500:[300,450,650,850][c.phase]||850;if(c.dead)sal=0;}
+ else sal=Math.round(salaryOf(c,G.level,Y.ev)*(c.rehire?.65:1)/10)*10;
+ sal=Math.round(sal*skMul('sal')/10)*10;if(own().some(s=>s.side))Y.side+=100+rnd(200);
+ Y.sal=sal+Y.side;G.earn+=Y.sal;G.assets+=Math.round(Y.sal*(G.flags.child?.15:.22));
+ Y.inc+=pois(1+(G.role==='SRE'?2:0)+G.ab.INFRA/60);
+ Y.prs=Math.round(Y.prs*skMul('pr'));Y.rels=Math.round(Y.rels*skMul('rel'));G.incT=(G.incT||0)+Y.inc;
+ G.prs+=Y.prs;G.rels+=Y.rels;
+ // 昇進
+ Y.lv0=G.level;
+ if(!['F','X'].includes(c.tier)){
+  const cap=TIER[c.tier].cap;const prev=G.streak;
+  if(G.level===0&&Y.ev!=='D')G.level=1;
+  else if((Y.ev==='S'||(Y.ev==='A'&&/[SA]$/.test(prev)))&&G.level<cap&&G.age>=MINAGE[G.level+1]){
+   if(G.level===5){if(av(['COMM','BIZ'])>=66&&Math.random()<.5)G.level=6;}
+   else G.level++;
+  }else if(Y.ev==='D'&&/[D]$/.test(prev)&&G.level>1)G.level--;
+  G.streak=(prev+Y.ev).slice(-3);
+ }
+ if(G.level!==Y.lv0)G.lvY=0;
+ // SO
+ if(c.tier==='SU'&&!c.done){const r=Math.random();if(r<.07){const pay=Math.round(c.so*(G.level+1)*(5+Math.random()*60));G.assets+=pay;c.done=1;Y.aw.push('ストックオプションで億り人');out.push({t:`🔔 ${esc(c.name)}が上場！ ストックオプションが ${man(pay)} に`,c:'gold'});}else if(r<.17){c.done=1;c.bust=1;out.push({t:`${esc(c.name)}の資金が尽きた……。`,c:'bad'});}}
+ // 表彰
+ AWC.forEach(a=>{if((a.rep||!G.awards.some(x=>x.n===a.n))&&a.c(Y)&&Math.random()<a.p)Y.aw.push(a.n);});
+ Y.aw.forEach(n=>{const a=AWC.find(x=>x.n===n);G.fame+=a?a.f:8;G.awards.push({n,y:G.year,age:G.age,co:G.co.name});out.push({t:`🏆 ${n}`,c:'gold'});});
+ G.peak=Math.max(G.peak,ovr());G.peakLv=Math.max(G.peakLv,G.level);
+ G.hist.push({y:G.year,rec:1,age:G.age,co:c.name,tl:titleName(),ev:Y.ev,sal:Y.sal,ovr:ovr()});
+ own().forEach(s=>{if(s.yr)s.yr();});skCheck(Y,out);
+ out.push({t:`年度末評価：${Y.ev}`,c:Y.ev==='S'||Y.ev==='A'?'good':Y.ev==='D'?'bad':''});
+ Y.out=out;Y.end=snap();
+}
+
+/* ============ 年度結果 ============ */
+function showResult(Ys){
+ const first=Ys[0];
+ G.res={ys:Ys.map(y=>({ev:y.ev,sal:y.sal,prs:y.prs,rels:y.rels,inc:y.inc,aw:y.aw,lv0:y.lv0,dead:y.dead,months:y.months,parts:y.parts,tenure:y.tenure,ch:y.ch||[],sk:y.sk||[]})),start:first.start};
+ renderResult();
+}
+function showResultAgain(){if(G.res)renderResult();else careerTurn();}
+function resultActs(){
+ const R=G.res;const ys=R.ys;const last=ys[ys.length-1];const c=G.co;
+ const acts=[];const forced=last.dead||(c.tier==='SU'&&c.bust)||(G.streak.endsWith('DD')&&['S','SU'].includes(c.tier));
+ const emp=!['F','X'].includes(c.tier);
+ if(emp&&G.age>=65){acts.push({t:'定年退職する',cta:1,d:G.flags.teinen?'再雇用の5年間も、よく働いた。':'長い道のりだった。',on:()=>retire('定年退職')});}
+ else if(!emp&&G.age>=70){acts.push({t:'現役を引退する',cta:1,d:'定年のない道を、走りきった。',on:()=>retire('現役引退')});}
+ else if(emp&&G.age>=60&&!G.flags.teinen&&!forced){acts.push({t:'再雇用で65歳まで働く',cta:1,d:'年収は下がるが、まだ現役',on:()=>{G.flags.teinen=1;G.co=Object.assign({},c,{core:c.core-4,rehire:1});G.lvY=0;G.level=Math.min(G.level,3);G.hist.push({y:G.year,t:'60歳で定年。再雇用へ'});careerTurn();}},{t:'フリーランスになる',d:'定年のない働き方へ',on:()=>{G.flags.teinen=1;goFree();}},{t:'60歳で定年退職する',on:()=>retire('定年退職')});}
+ else if(forced&&G.age>=65){acts.push({t:'このまま引退する',cta:1,d:'もう十分に働いた。',on:()=>retire('引退')},{t:'フリーランスとして続ける',on:goFree});}
+ else if(forced){acts.push({t:'転職先を探す',cta:1,d:last.dead?'会社はもうない':'会社を去ることに',on:()=>changeJob(true)});}
+ else{
+  acts.push({t:turnYears()===1?'次の年へ':`次の${turnYears()}年へ`,cta:1,self:false,on:careerTurn});
+  acts.push({t:'重点スキルを変える',d:'今：'+G.focus.map(k=>ABJ[k]).join('・'),on:()=>train('方針変更',()=>renderResult(true))});
+  if(c.tier!=='X')acts.push({t:'転職活動をする',d:'今の実力と実績で、どこから声がかかるか',on:()=>changeJob(false)});
+  if(emp&&G.age>=25&&ovr()>=62)acts.push({t:'独立してフリーランスになる',on:goFree});
+  if(c.tier!=='X'&&G.age>=23&&G.ab.BIZ>=50)acts.push({t:'起業する',d:'ビジネスとコミュ力が鍵。ハイリスク・ハイリターン',on:()=>found(false)});
+  if(c.tier==='X'&&c.listed)acts.push({t:'会社を売却して悠々自適',d:'億万長者として第二の人生へ',on:()=>retire('会社を売却')});
+  if(G.assets>=30000&&G.age<50)acts.push({t:'FIREする',d:'資産は十分。自由に生きる',on:()=>retire('FIRE')});
+  else if(G.age>=50)acts.push({t:'早期退職する',d:'定年を待たずに、エンジニア人生に幕を下ろす',on:()=>retire('早期退職')});
+ }
+ return acts;
+}
+function renderResult(){
+ const R=G.res;const ys=R.ys;const last=ys[ys.length-1];const c=G.co;
+ const sum=k=>ys.reduce((s,y)=>s+(y[k]||0),0);
+ const lvUp=G.level>ys[0].lv0,lvDn=G.level<ys[0].lv0;
+ $('rs-bar').textContent=`${G.year}年度末｜${G.age}歳`;
+ let news='';const nw=(t,cl)=>news+=`<div class="news ${cl||''}">${t}</div>`;
+ if(lvUp)nw(`昇進！ <b>${esc(titleName())}</b>になった。`,'good');
+ if(lvDn)nw(`降格……。<b>${esc(titleName())}</b>に。`,'bad');
+ ys.forEach(y=>(y.sk||[]).forEach(n=>nw(`✨ スキル <b>${esc(n)}</b> に目覚めた！<br><span class="sub">${esc(SK(n).d)}</span>`,'good')));
+ ys.forEach(y=>y.aw.forEach(n=>nw(`🏆 ${esc(n)}`)));
+ if(TIER[c.tier]&&c.tier!=='F'&&c.tier!=='X'&&G.level>=TIER[c.tier].cap&&last.ev==='S'&&!c.rehire)nw('この会社では、もう上の役職がない。外の世界を見てもいいかもしれない。');
+ else if(c.tier!=='F'&&c.tier!=='X'&&ovr()>=c.core+10&&last.ev==='S')nw('実力が会社の水準を大きく上回っている。転職市場で高く評価されそうだ。');
+ if(last.dead)nw(`${esc(c.name)}は倒産した。`,'bad');
+ if(c.tier==='SU'&&c.bust)nw(`${esc(c.name)}は資金が尽きて解散した。`,'bad');
+ if(G.streak.endsWith('DD')&&['S','SU'].includes(c.tier))nw('2年連続の最低評価。会社を去ることになった。','bad');
+ if(c.tier==='X'&&!c.dead)nw(c.listed?'上場企業として成長中':'現在のステージ：'+['創業期','シード','シリーズA','シリーズB'][c.phase]);
+ const LB={gap:'実力 − 期待',ev:'出来事と選択',skill:'スキル',mental:'メンタル',boss:'上司・社長',fund:'資金調達',luck:'運'};
+ const keys=Object.keys(LB).filter(k=>ys.some(y=>y.parts&&Math.abs(y.parts[k]||0)>=.05));
+ const fmt=v=>{const r=Math.round(v*10)/10;return `<span class="${r>0?'p':r<0?'m':''}">${r>0?'+':''}${r}</span>`;};
+ const brk=ys.some(y=>y.parts)?`<div class="brk"><h4>評価の内訳</h4><table class="tbl"><tr><th></th>${ys.map((y,i)=>`<th class="n">${G.year-ys.length+1+i}</th>`).join('')}</tr>
+  ${keys.map(k=>`<tr><td>${LB[k]}</td>${ys.map(y=>`<td class="n">${y.parts?fmt(y.parts[k]||0):'—'}</td>`).join('')}</tr>`).join('')}
+  <tr><td><b>合計 → 評価</b></td>${ys.map(y=>`<td class="n"><b>${y.parts?fmt(Object.values(y.parts).reduce((a,b)=>a+b,0)):''} ${y.ev}</b></td>`).join('')}</tr></table>
+  <p class="sub" style="font-size:12px;margin:4px 0 0">S は +7.5 以上、A は +2.5 以上、B は −3 以上、C は −8 以上</p></div>`:'';
+ const chs=ys.flatMap(y=>y.ch||[]);
+ const chHTML=chs.length?`<div class="brk"><h4>この期間の選択</h4><ul class="chs">${chs.map(c=>`<li><span>${esc(c.t)}<br><span class="q">→ ${esc(c.c)}</span></span>${c.mod?`<span class="chg ${c.mod>0?'p':'m'}">評価 ${c.mod>0?'+':'−'}${Math.abs(c.mod)}</span>`:''}</li>`).join('')}</ul></div>`:'';
+ if(last.tenure>=2)nw('同じ役職に長くいるので、求められる水準が上がっている。昇進するか、新しい環境に移るか。');
+ $('rs-body').innerHTML=`<div class="verdict"><div class="sub">${c.tier==='F'?'案件評価':c.tier==='X'?'経営評価':'年度末評価'}</div>
+  <div class="grade">${ys.map((y,i)=>`<span class="g ${y.ev}${i===ys.length-1?' last':''}"><small>${G.year-ys.length+1+i}年度</small>${y.ev}</span>`).join('')}</div>
+  <div class="sub">${esc(c.name)}｜${esc(titleName())}</div></div>
+  <table class="tbl" style="margin-top:8px"><tr><td>年収${ys.length>1?'（年平均）':''}</td><td class="n">${man(sum('sal')/ys.length)}</td></tr>
+  <tr><td>マージしたPR</td><td class="n">${sum('prs')}件</td></tr><tr><td>リリース</td><td class="n">${sum('rels')}回</td></tr><tr><td>障害対応</td><td class="n">${sum('inc')}件</td></tr>
+  <tr><td>生涯年収</td><td class="n">${man(G.earn)}</td></tr><tr><td>資産</td><td class="n">${man(G.assets)}</td></tr><tr><td>知名度</td><td class="n">${Math.round(G.fame)}</td></tr><tr><td>育てた後輩／感謝された</td><td class="n">${G.mentees||0}人／${G.thanks||0}回</td></tr></table>${news}${brk}${chHTML}`;
+ $('rs-card').innerHTML=cardHTML(R.start);
+ const box=$('rs-acts');box.innerHTML='';
+ resultActs().forEach(a=>{const b=document.createElement('button');b.type='button';b.className='btn'+(a.cta?' cta':'');b.innerHTML=esc(a.t)+(a.d?`<small>${esc(a.d)}</small>`:'');b.onclick=a.on;box.appendChild(b);});
+ G.next={fn:'careerHub',a:[]};save();
+ show('s-result');
+}
+
+/* ============ 引退・総括 ============ */
+const RANKS=[[480,'L','伝説のエンジニア','その名は、教科書に載る。'],[360,'SS','業界の顔','誰もがその名前を知っている。'],[270,'S','名の知れたエンジニア','「あの人と働いたことがある」が自慢になる。'],[195,'A','頼れるベテラン','困ったときは、まずこの人に聞け。'],[135,'B','堅実な技術者','あなたの書いたコードは、今日もどこかで動いている。'],[85,'C','ふつうのエンジニア','ふつうに働き、ふつうに幸せだった。'],[0,'D','波乱の技術者人生','いろいろあった。でも、悪くなかった。']];
+function legend(){
+ const e=Math.sqrt(Math.max(0,G.earn)/10000)*24,a=Math.sqrt(Math.max(0,G.assets)/10000)*12,p=Math.max(0,G.peak-60)*2.2,l=G.peakLv*9+(G.jobs.some(j=>j.tier==='X')&&G.co.listed?35:0),f=Math.min(120,G.fame*.4);
+ const m=Math.min(60,(G.mentees||0)*1.5),t=Math.min(45,(G.thanks||0)*1.5),h=Math.max(0,40-(G.drain||0)/7),v=Math.min(50,(G.flags.married?12:0)+(G.flags.child?12:0)+(G.life||0)*2.5);
+ return {sc:Math.round(e+a+p+l+f+m+t+h+v),parts:[['生涯年収',e,80],['資産',a,40],['最高スキル',p,88],['最高役職',l,90],['知名度',f,120],['人を育てた',m,60],['感謝された',t,45],['心の健康',h,40],['プライベート',v,50]]};
+}
+function rankOf(sc){return RANKS.find(r=>sc>=r[0]);}
+const endT=()=>`${G.age}歳で${G.endType||'引退'}`;
+function retire(type){
+ G.endType=typeof type==='string'?type:'引退';
+ G.hist.push({y:G.year,t:endT()});G.retired=1;
+ const L=legend();const rk=rankOf(L.sc);
+ const hof=load(HOFKEY)||[];
+ hof.push({name:G.name,rank:rk[1],rn:rk[2],sc:L.sc,peak:G.peak,tl:titleName(),co:G.co?G.co.name:'',earn:G.earn,assets:G.assets,aw:G.awards.map(a=>a.n),age:G.age,et:G.endType,y:G.year,seed:G.seed,role:G.role});
+ store(HOFKEY,hof.slice(-60));
+ clearSave();showEnd(L,rk);
+}
+function showEnd(L,rk){
+ const lastTl=titleName();
+ const agg=[];G.awards.forEach(a=>{const f=agg.find(x=>x.n===a.n);if(f)f.c++;else agg.push({n:a.n,y:a.y,age:a.age,c:1});});
+ const awards=agg.map(a=>`<li>${a.y}年（${a.age}歳） ${esc(a.n)}${a.c>1?` ×${a.c}`:''}</li>`).join('')||'<li>なし</li>';
+ const jobs=G.jobs.map(j=>`<tr><td>${j.y}年（${j.age}歳）</td><td>${TIER[j.tier]?`<span class="tag ${j.tier}">${TIER[j.tier].lab}</span>`:''}${esc(j.n)}</td></tr>`).join('');
+ const recs=G.hist.filter(h=>h.rec);
+ const chart=recs.length?`<div class="scroll"><table class="tbl"><tr><th>年</th><th>年齢</th><th>評価</th><th>年収</th></tr>${recs.map(r=>`<tr><td>${r.y}</td><td>${r.age}</td><td>${r.ev}</td><td class="n">${man(r.sal)}</td></tr>`).join('')}</table></div>`:'';
+ const H=t=>`<h3 style="margin:16px 0 4px;font-size:17px">${t}</h3>`;
+ $('en-body').innerHTML=`<div class="rank"><div class="sub">${esc(G.name)}のエンジニア人生</div><div class="r ${rk[1]==='L'?'L':''}">${rk[1]==='L'?'LEGEND':rk[1]}</div><h2>${rk[2]}</h2><p class="sub" style="margin-top:6px">${rk[3]}</p></div>
+ <div class="card" style="margin:6px 0 10px"><div class="ava">${avatar()}</div><div><div class="nm">${esc(G.name)}</div><div class="meta">${endT()}｜最終：${esc(G.co?G.co.name:'')}<br>${esc(lastTl)}${G.role?'・'+ROLES[G.role].n:''}</div><div class="ovr"><small>スコア</small><b class="dot">${L.sc}</b></div></div></div>
+ <table class="tbl"><tr><td>生涯年収</td><td class="n">${man(G.earn)}</td></tr><tr><td>最終資産</td><td class="n">${man(G.assets)}</td></tr><tr><td>最高スキル</td><td class="n">${G.peak}</td></tr><tr><td>マージしたPR</td><td class="n">${G.prs.toLocaleString()}件</td></tr><tr><td>リリース</td><td class="n">${G.rels}回</td></tr><tr><td>知名度</td><td class="n">${Math.round(G.fame)}</td></tr><tr><td>育てた後輩</td><td class="n">${G.mentees||0}人</td></tr><tr><td>感謝された</td><td class="n">${G.thanks||0}回</td></tr><tr><td>学歴</td><td class="n">${EDUN[G.eduKey]||'—'}</td></tr></table>
+ ${H('スコアの内訳')}<p class="sub" style="font-size:12px;margin:0">棒は、項目ごとの満点に対する割合です。年収・資産・スキル・役職は、満点を超えることもあります。</p><div class="bars sc">${L.parts.map(p=>`<div class="br"><span>${p[0]}</span><span class="tr"><i class="${p[1]>=p[2]?'full':''}" style="width:${Math.min(100,p[1]/p[2]*100)}%"></i></span><b>${Math.round(p[1])}<small>/${p[2]}</small></b></div>`).join('')}</div>
+ ${H('獲得したスキル')}${G.skills&&G.skills.length?`<div class="chips sks">${G.skills.map(skChip).join('')}</div>`:'<p class="sub">なし</p>'}
+ ${H('実績')}<ul style="margin:0;padding-left:1.2em;font-size:14px">${awards}</ul>
+ ${H('職歴')}<table class="tbl">${jobs}</table>
+ ${H('年度ごとの記録')}${chart}`;
+ const txt=shareText(L,rk);
+ $('btn-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt);
+ $('btn-copy').textContent='テキストをコピー';
+ $('btn-copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('btn-copy').textContent='コピーしました';}catch(e){$('btn-copy').textContent='コピーできませんでした';}};
+ try{const url=drawCard(L,rk);$('en-img').src=url;$('btn-saveimg').href=url;}catch(e){}
+ show('s-end');
+}
+function shareText(L,rk){
+ const top=G.awards.slice().sort((a,b)=>{const fa=(AWC.find(x=>x.n===a.n)||{f:8}).f,fb=(AWC.find(x=>x.n===b.n)||{f:8}).f;return fb-fa;}).slice(0,3).map(a=>a.n);
+ return `【エンジニア・レジェンド・ロード】\n${G.name}（${endT()}）\nランク：${rk[1]==='L'?'LEGEND':rk[1]}「${rk[2]}」\n最終：${G.co?G.co.name:''} ${titleName()}\n${G.skills&&G.skills.length?'スキル：'+G.skills.slice(0,4).join('、')+(G.skills.length>4?` ほか${G.skills.length-4}個`:'')+'\n':''}生涯年収 ${man(G.earn)}／最高スキル ${G.peak}／育てた後輩 ${G.mentees||0}人\n${top.length?'主な実績：'+[...new Set(top)].join('、')+'\n':''}#エンジニアレジェンドロード`;
+}
+function drawCard(L,rk){
+ const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
+ const F="-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif";
+ const bg=x.createLinearGradient(0,0,1200,630);bg.addColorStop(0,'#8fb4ff');bg.addColorStop(.45,'#a996f2');bg.addColorStop(1,'#f2a7c6');x.fillStyle=bg;x.fillRect(0,0,1200,630);
+ const rr=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();};
+ x.save();x.shadowColor='rgba(20,20,60,.35)';x.shadowBlur=40;x.shadowOffsetY=14;x.fillStyle='#fff';rr(60,50,1080,530,22);x.fill();x.restore();
+ x.save();rr(60,50,1080,530,22);x.clip();x.fillStyle='#f3f3f3';x.fillRect(60,50,1080,56);x.fillStyle='#dedee3';x.fillRect(60,105,1080,1);x.restore();
+ [['#ff5f57',96],['#febc2e',124],['#28c840',152]].forEach(([col,cx])=>{x.fillStyle=col;x.beginPath();x.arc(cx,78,8,0,Math.PI*2);x.fill();});
+ x.fillStyle='#6e6e73';x.font='600 22px '+F;x.textAlign='center';x.fillText('キャリア総括 — Engineer Legend Road',600,86);x.textAlign='left';
+ x.fillStyle='#eaf0f8';rr(100,140,280,280,26);x.fill();
+ x.save();rr(100,140,280,280,26);x.clip();const R=pix(G.seed,G.age,avaOpt());R.forEach(p=>{x.fillStyle=p[4];x.fillRect(100+p[0]*17.5,140+p[1]*17.5,p[2]*17.5+.5,p[3]*17.5+.5);});x.restore();
+ x.fillStyle='#1d1d1f';x.font='800 50px '+F;x.fillText(G.name.slice(0,12),420,195);
+ x.font='400 25px '+F;x.fillStyle='#6e6e73';x.fillText(`${endT()}｜${(G.co?G.co.name:'')}`.slice(0,28),420,238);x.fillText(titleName(),420,272);
+ x.fillStyle=rk[1]==='L'?'#f08a00':'#007aff';x.font='900 104px '+F;x.fillText(rk[1]==='L'?'LEGEND':rk[1],418,390);
+ x.fillStyle='#1d1d1f';x.font='800 34px '+F;x.fillText(rk[2],420,438);
+ [['生涯年収',man(G.earn)],['最高スキル',String(G.peak)],['実績',G.awards.length+'個'],['スコア',String(L.sc)]].forEach((r,i)=>{x.fillStyle='#6e6e73';x.font='400 23px '+F;x.fillText(r[0],100+i*262,500);x.fillStyle='#1d1d1f';x.font='800 34px '+F;x.fillText(r[1],100+i*262,544);});
+ return c.toDataURL('image/png');
+}
+
+/* ============ 殿堂 ============ */
+function showHof(){
+ const h=(load(HOFKEY)||[]).slice().sort((a,b)=>b.sc-a.sc);
+ $('hof-t').innerHTML=`<tr><th>名前</th><th>ランク</th><th>最終</th><th>スコア</th></tr>`+h.map((r,i)=>`<tr class="click" data-i="${i}"><td>${esc(r.name)}</td><td>${r.rank==='L'?'LEGEND':esc(r.rank)}</td><td>${esc(r.tl)}<br><span class="sub">${esc(r.co)}</span></td><td class="n">${r.sc}</td></tr>`).join('');
+ $('hof-t').querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const r=h[+tr.dataset.i];
+  modal({bar:'記録',title:esc(r.name)+'　'+(r.rank==='L'?'LEGEND':esc(r.rank)),html:`<p class="sub">${esc(r.rn)}｜${r.age}歳で${esc(r.et||'引退')}（${r.y}年）</p><table class="tbl"><tr><td>最終</td><td>${esc(r.co)} ${esc(r.tl)}</td></tr><tr><td>生涯年収</td><td class="n">${man(r.earn)}</td></tr><tr><td>資産</td><td class="n">${man(r.assets)}</td></tr><tr><td>最高スキル</td><td class="n">${r.peak}</td></tr></table><p class="sub" style="margin-top:8px">実績：${r.aw.length?[...new Set(r.aw)].map(esc).join('、'):'なし'}</p>`,btns:[{t:'閉じる',cta:1}]});});
+ show('s-hof');
+}
+
+/* ============ 起動 ============ */
+const FN={step,stageChoice,jobHunt,careerHub,careerTurn};
+function resume(sv){G=sv;if(G.skills)G.skills=G.skills.map(n=>n==='コーヒー中毒'?'主食はエナドリ':n);const n=G.next;if(n&&FN[n.fn])FN[n.fn](...n.a);else careerTurn();}
+const stopTicker=()=>{if(TK){clearTimeout(TK.timer);TK=null;}};
+function initTitle(){
+ stopTicker();closeModal();G=null;$('t-scene').innerHTML=titleScene();
+ const sv=load(SAVEKEY);$('t-cont').style.display=sv&&!sv.retired?'':'none';
+ if(sv)$('t-contsub').textContent=`${sv.name}（${sv.age}歳｜${sv.co?sv.co.name:((sv.sn&&sv.sn[sv.school])||sv.school||'')}）`;
+ $('btn-hof').style.display=(load(HOFKEY)||[]).length?'':'none';
+ show('s-title');
+}
+function resetAll(){modal({title:'セーブデータを消す',html:'<p>進行中の人生と、歴代のエンジニアの記録をすべて消します。元に戻せません。</p>',btns:[{t:'消す',on:()=>{clearSave();try{localStorage.removeItem(HOFKEY);}catch(e){}initTitle();}},{t:'やめる',cta:1}]});}
+function openMenu(){
+ const b=[];
+ if(G&&!G.retired)b.push({t:'プロフィール',on:()=>modal({bar:'プロフィール',html:cardInner(null),btns:[{t:'閉じる',cta:1}]})});
+ b.push({t:'スキル図鑑',on:showDex},{t:'タイトルに戻る',on:initTitle},{t:'セーブデータを消す',on:resetAll},{t:'閉じる',cta:1});
+ modal({bar:'メニュー',title:'Engineer Legend Road',html:'<p class="sub">進路を選ぶ画面ごとに、この端末にセーブされています。</p>',btns:b});
+}
+$('btn-continue').onclick=()=>{const sv=load(SAVEKEY);if(sv)resume(sv);};
+$('btn-new').onclick=()=>{
+ const go=()=>{$('i-name').value='';show('s-birth');$('i-name').focus({preventScroll:true});};
+ if(load(SAVEKEY))modal({title:'セーブデータがあります',html:'<p>新しい人生を始めると、今のセーブデータは消えます。</p>',btns:[{t:'新しく始める',cta:1,on:()=>{clearSave();go();}},{t:'やめる'}]});else go();
+};
+$('btn-rname').onclick=()=>{$('i-name').value=pick(SEI)+' '+pick(MEI);};
+$('btn-born').onclick=()=>{let n=$('i-name').value.trim();if(!n){n=pick(SEI)+' '+pick(MEI);}newGame(n.slice(0,14));birthShow();};
+$('i-name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('btn-born').click();});
+$('btn-hof').onclick=showHof;
+document.addEventListener('click',e=>{const b=e.target.closest('.skill');if(b){e.preventDefault();skInfo(b.dataset.sk);}});$('btn-hofback').onclick=initTitle;
+$('btn-again').onclick=initTitle;
+$('btn-start').onclick=openMenu;$('btn-app').onclick=openMenu;$('btn-menu').onclick=openMenu;
+$('btn-reset').onclick=e=>{e.preventDefault();resetAll();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('on')&&$('m-body').querySelectorAll('.btn').length===1)$('m-body').querySelector('.btn').click();});
+try{if(window.self!==window.top)$('btn-saveimg').style.display='none';}catch(e){$('btn-saveimg').style.display='none';}
+initTitle();
+}
+</script>
+</body>
+</html>
